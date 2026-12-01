@@ -197,9 +197,7 @@
                 $user = Auth::user();
                 $isOwner = $user->isOwner();
                 if ($isOwner) {
-                    $totalIn = \App\Models\CashMovement::where('type', 'in')->sum('amount');
-                    $totalOut = \App\Models\CashMovement::where('type', 'out')->sum('amount');
-                    $activeBalance = $totalIn - $totalOut;
+                    $activeBalance = \App\Models\CashMovement::drawerBalance();
                     $branchLabel = "PUSAT (SEMUA CABANG)";
                 } else {
                     $activeBalance = $user->branch ? $user->branch->activeCashBalance() : 0;

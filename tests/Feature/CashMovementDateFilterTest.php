@@ -61,6 +61,8 @@ class CashMovementDateFilterTest extends TestCase
         $response->assertSee('data-neo-datepicker-container', false);
         $response->assertSee('Pelunasan Order');
         $response->assertSee('DP Order Desain');
+        $response->assertSee('Pelunasan hari ini');
+        $response->assertSee('DP kemarin');
         $response->assertSee('28/10/2026');
         $response->assertSee('27/10/2026');
 
@@ -68,6 +70,8 @@ class CashMovementDateFilterTest extends TestCase
         $responseFiltered = $this->actingAs($owner)->get(route('cash.index', ['date' => '2026-10-28']));
         $responseFiltered->assertStatus(200);
         $responseFiltered->assertSee('Pelunasan Order');
+        $responseFiltered->assertSee('Pelunasan hari ini');
+        $responseFiltered->assertDontSee('DP kemarin');
         $responseFiltered->assertSee('28/10/2026');
         $responseFiltered->assertDontSee('27/10/2026');
     }

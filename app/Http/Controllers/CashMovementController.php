@@ -44,20 +44,31 @@ class CashMovementController extends Controller
         $movements = $query->paginate(20)->withQueryString();
 
         // Calculate summary stats
+        $statsBranchId = !$user->isOwner()
+            ? $user->branch_id
+            : ($request->filled('branch_id') ? (int) $request->branch_id : null);
+
         $statsQuery = CashMovement::query();
-        if (!$user->isOwner()) {
-            $statsQuery->where('branch_id', $user->branch_id);
-        } elseif ($request->filled('branch_id')) {
-            $statsQuery->where('branch_id', $request->branch_id);
+        if ($statsBranchId !== null) {
+            $statsQuery->where('branch_id', $statsBranchId);
         }
 
         $totalIn = (float) (clone $statsQuery)->where('type', 'in')->sum('amount');
         $totalOut = (float) (clone $statsQuery)->where('type', 'out')->sum('amount');
-        $currentBalance = $totalIn - $totalOut;
+        $currentBalance = CashMovement::drawerBalance($statsBranchId);
+        $nonCashBalance = CashMovement::nonCashBalance($statsBranchId);
 
         $branches = Branch::all();
 
-        return view('cash.index', compact('movements', 'branches', 'selectedBranch', 'totalIn', 'totalOut', 'currentBalance'));
+        return view('cash.index', compact(
+            'movements',
+            'branches',
+            'selectedBranch',
+            'totalIn',
+            'totalOut',
+            'currentBalance',
+            'nonCashBalance'
+        ));
     }
 
     public function store(Request $request)

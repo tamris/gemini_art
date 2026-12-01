@@ -45,9 +45,7 @@ class DashboardController extends Controller
                 ->where('created_at', '>=', $startOfMonth)
                 ->sum('amount');
 
-            $totalCashIn = CashMovement::where('type', 'in')->sum('amount');
-            $totalCashOut = CashMovement::where('type', 'out')->sum('amount');
-            $totalCashBalance = $totalCashIn - $totalCashOut;
+            $totalCashBalance = CashMovement::drawerBalance();
 
             $activeDesignsCount = Order::where('order_type', 'design_printing')
                 ->whereIn('work_status', ['draft', 'in_progress', 'revision', 'ready_to_print'])

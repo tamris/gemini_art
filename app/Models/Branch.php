@@ -34,9 +34,12 @@ class Branch extends Model
 
     public function activeCashBalance(): float
     {
-        $in = $this->cashMovements()->where('type', 'in')->sum('amount');
-        $out = $this->cashMovements()->where('type', 'out')->sum('amount');
-        return (float) ($in - $out);
+        return CashMovement::drawerBalance($this->id);
+    }
+
+    public function activeNonCashBalance(): float
+    {
+        return CashMovement::nonCashBalance($this->id);
     }
 
     public function getCleanNameAttribute(): string

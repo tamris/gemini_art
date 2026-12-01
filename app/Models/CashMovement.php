@@ -43,6 +43,38 @@ class CashMovement extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * Calculate physical cash drawer balance (payment_method = 'cash' only).
+     */
+    public static function drawerBalance(?int $branchId = null): float
+    {
+        $query = static::query()->where('payment_method', 'cash');
+        if ($branchId !== null) {
+            $query->where('branch_id', $branchId);
+        }
+
+        $in = (float) (clone $query)->where('type', 'in')->sum('amount');
+        $out = (float) (clone $query)->where('type', 'out')->sum('amount');
+
+        return $in - $out;
+    }
+
+    /**
+     * Calculate non-cash balance from digital channels (QRIS & bank transfer).
+     */
+    public static function nonCashBalance(?int $branchId = null): float
+    {
+        $query = static::query()->whereIn('payment_method', ['qris', 'transfer']);
+        if ($branchId !== null) {
+            $query->where('branch_id', $branchId);
+        }
+
+        $in = (float) (clone $query)->where('type', 'in')->sum('amount');
+        $out = (float) (clone $query)->where('type', 'out')->sum('amount');
+
+        return $in - $out;
+    }
+
     public function getCategoryLabelAttribute(): string
     {
         return match ($this->category) {

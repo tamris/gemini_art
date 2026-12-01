@@ -27,10 +27,10 @@
         </button>
     </div>
 
-    <!-- 3 Summary Metrics Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <!-- 4 Summary Metrics Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
-        <!-- Saldo Kas Aktif Laci -->
+        <!-- Saldo Kas Aktif Laci (Khusus Tunai) -->
         <div class="p-5 bg-amber-100 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 rounded-xl shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#000000]">
             <div class="text-xs font-black uppercase text-slate-700 dark:text-amber-400 mb-1 flex items-center justify-between">
                 <span>Saldo Kas Aktif (Fisik Laci)</span>
@@ -42,14 +42,30 @@
                 Rp {{ number_format($currentBalance, 0, ',', '.') }}
             </div>
             <div class="mt-2 text-[11px] font-bold text-slate-700 dark:text-slate-400">
-                {{ $selectedBranch ? $selectedBranch->name : 'Gabungan Seluruh Cabang' }}
+                Khusus Tunai · {{ $selectedBranch ? $selectedBranch->name : 'Seluruh Cabang' }}
+            </div>
+        </div>
+
+        <!-- Saldo Non-Tunai (QRIS & Transfer Bank) -->
+        <div class="p-5 bg-sky-100 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 rounded-xl shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#000000]">
+            <div class="text-xs font-black uppercase text-slate-700 dark:text-sky-400 mb-1 flex items-center justify-between">
+                <span>Saldo Non-Tunai (Bank/QRIS)</span>
+                <svg class="w-4 h-4 text-sky-800 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                </svg>
+            </div>
+            <div class="text-2xl font-black text-sky-900 dark:text-sky-400 tracking-tight">
+                Rp {{ number_format($nonCashBalance, 0, ',', '.') }}
+            </div>
+            <div class="mt-2 text-[11px] font-bold text-sky-900 dark:text-slate-400">
+                Masuk rekening via QRIS & Transfer Bank
             </div>
         </div>
 
         <!-- Total Kas Masuk -->
         <div class="p-5 bg-emerald-100 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 rounded-xl shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#000000]">
             <div class="text-xs font-black uppercase text-slate-700 dark:text-emerald-400 mb-1 flex items-center justify-between">
-                <span>Total Kas Masuk</span>
+                <span>Total Pemasukan</span>
                 <svg class="w-4 h-4 text-emerald-800 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                 </svg>
@@ -58,14 +74,14 @@
                 + Rp {{ number_format($totalIn, 0, ',', '.') }}
             </div>
             <div class="mt-2 text-[11px] font-bold text-emerald-800 dark:text-slate-400">
-                DP Desain, Pelunasan & Kasir POS
+                Semua metode (Tunai, QRIS & Transfer)
             </div>
         </div>
 
         <!-- Total Kas Keluar -->
         <div class="p-5 bg-rose-100 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 rounded-xl shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#000000]">
             <div class="text-xs font-black uppercase text-slate-700 dark:text-rose-400 mb-1 flex items-center justify-between">
-                <span>Total Kas Keluar</span>
+                <span>Total Pengeluaran</span>
                 <svg class="w-4 h-4 text-rose-800 dark:text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4"/>
                 </svg>
@@ -74,7 +90,7 @@
                 - Rp {{ number_format($totalOut, 0, ',', '.') }}
             </div>
             <div class="mt-2 text-[11px] font-bold text-rose-800 dark:text-slate-400">
-                Petty cash, belanja toko & operasional
+                Petty cash, belanja toko & refund
             </div>
         </div>
 
@@ -226,6 +242,7 @@
                         <th class="py-3 px-4">Waktu</th>
                         <th class="py-3 px-4">Cabang</th>
                         <th class="py-3 px-4">Kategori</th>
+                        <th class="py-3 px-4">Keterangan</th>
                         <th class="py-3 px-4">No. Order Terkait</th>
                         <th class="py-3 px-4">Metode</th>
                         <th class="py-3 px-4">Petugas</th>
@@ -246,9 +263,19 @@
                         </td>
 
                         <td class="py-3.5 px-4 whitespace-nowrap">
-                            <span class="inline-block px-2 py-0.5 rounded border border-black text-[10px] font-black uppercase {{ $m->category_badge_class }}" @if($m->notes) title="{{ $m->notes }}" @endif>
+                            <span class="inline-block px-2 py-0.5 rounded border border-black text-[10px] font-black uppercase {{ $m->category_badge_class }}">
                                 {{ $m->category_label }}
                             </span>
+                        </td>
+
+                        <td class="py-3.5 px-4 max-w-xs">
+                            @if($m->notes)
+                                <div class="font-medium text-slate-800 dark:text-slate-200 leading-snug break-words">
+                                    {{ $m->notes }}
+                                </div>
+                            @else
+                                <span class="text-slate-400 dark:text-slate-500">-</span>
+                            @endif
                         </td>
 
                         <td class="py-3.5 px-4 font-mono font-bold whitespace-nowrap">
@@ -277,7 +304,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="py-12 text-center text-slate-400 dark:text-slate-500 font-semibold">
+                        <td colspan="8" class="py-12 text-center text-slate-400 dark:text-slate-500 font-semibold">
                             Belum ada riwayat mutasi kas yang sesuai.
                         </td>
                     </tr>
