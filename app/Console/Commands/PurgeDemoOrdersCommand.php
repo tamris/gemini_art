@@ -99,12 +99,12 @@ class PurgeDemoOrdersCommand extends Command
 
         // 1. Hapus berkas fisik di storage
         if ($order->designJob) {
-            foreach ($order->designJob->assets as $asset) {
+            foreach ($order->designJob->assets()->withTrashed()->get() as $asset) {
                 if ($asset->file_path && Storage::disk($disk)->exists($asset->file_path)) {
                     Storage::disk($disk)->delete($asset->file_path);
                     $deletedFiles++;
                 }
-                $asset->delete();
+                $asset->forceDelete();
             }
             $order->designJob->delete();
         }
@@ -148,7 +148,7 @@ class PurgeDemoOrdersCommand extends Command
         $deletedFiles = 0;
 
         // 1. Bersihkan seluruh file fisik di storage desain
-        $assets = DesignAsset::all();
+        $assets = DesignAsset::withTrashed()->get();
         foreach ($assets as $asset) {
             if ($asset->file_path && Storage::disk($disk)->exists($asset->file_path)) {
                 Storage::disk($disk)->delete($asset->file_path);
@@ -168,7 +168,7 @@ class PurgeDemoOrdersCommand extends Command
         }
 
         // 2. Hapus data tabel transaksi (anak ke induk)
-        DesignAsset::query()->delete();
+        DesignAsset::withTrashed()->forceDelete();
         DesignJob::query()->delete();
         OrderItem::query()->delete();
         $deletedCash = CashMovement::whereNotNull('order_id')

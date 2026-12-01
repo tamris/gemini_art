@@ -5,15 +5,17 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
 class DesignAsset extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'design_job_id',
         'uploaded_by',
+        'deleted_by',
         'file_type',
         'file_path',
         'disk',
@@ -30,7 +32,9 @@ class DesignAsset extends Model
             }
         });
 
-        static::deleted(function (DesignAsset $asset) {
+        // Only remove the physical file from storage when permanently deleted (forceDelete),
+        // keeping soft-deleted assets safely recoverable in Trash.
+        static::forceDeleted(function (DesignAsset $asset) {
             if (empty($asset->file_path)) {
                 return;
             }
@@ -85,6 +89,11 @@ class DesignAsset extends Model
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');
+    }
+
+    public function deletedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'deleted_by');
     }
 
     public function getFormattedSizeAttribute(): string

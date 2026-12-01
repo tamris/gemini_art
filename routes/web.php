@@ -65,9 +65,13 @@ Route::middleware(['auth'])->group(function () {
 
     // Cloud Design Archive
     Route::get('/archive', [ArchiveController::class, 'index'])->name('archive.index');
-    Route::get('/archive/{asset}/download', [ArchiveController::class, 'download'])->name('archive.download');
-    Route::get('/archive/{asset}/preview', [ArchiveController::class, 'preview'])->name('archive.preview');
+    Route::post('/archive/trash/restore-all', [ArchiveController::class, 'restoreAll'])->name('archive.restore-all');
+    Route::delete('/archive/trash/empty', [ArchiveController::class, 'emptyTrash'])->name('archive.empty-trash');
+    Route::get('/archive/{asset}/download', [ArchiveController::class, 'download'])->withTrashed()->name('archive.download');
+    Route::get('/archive/{asset}/preview', [ArchiveController::class, 'preview'])->withTrashed()->name('archive.preview');
     Route::delete('/archive/{asset}', [ArchiveController::class, 'destroy'])->name('archive.destroy');
+    Route::post('/archive/{asset}/restore', [ArchiveController::class, 'restore'])->withTrashed()->name('archive.restore');
+    Route::delete('/archive/{asset}/force', [ArchiveController::class, 'forceDestroy'])->withTrashed()->name('archive.force-destroy');
     Route::post('/vendor/dispatch/{asset}/email', [VendorShareController::class, 'sendEmail'])->name('vendor.dispatch.email');
     Route::post('/vendor/dispatch-all/{job}/email', [VendorShareController::class, 'sendJobEmail'])->name('vendor.dispatch.job.email');
     Route::get('/vendor/dispatch/{asset}/preview-email', [VendorShareController::class, 'previewEmail'])->name('vendor.dispatch.preview-email');

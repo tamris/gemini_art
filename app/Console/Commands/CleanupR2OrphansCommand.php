@@ -43,7 +43,7 @@ class CleanupR2OrphansCommand extends Command
         $totalOrphanBytes = 0;
 
         foreach ($files as $filePath) {
-            $existsInDb = DesignAsset::where('file_path', $filePath)->exists();
+            $existsInDb = DesignAsset::withTrashed()->where('file_path', $filePath)->exists();
             if (!$existsInDb) {
                 $size = 0;
                 try {

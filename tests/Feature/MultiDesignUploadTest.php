@@ -311,7 +311,7 @@ class MultiDesignUploadTest extends TestCase
         $lockedResponse->assertDontSee("action: '" . route('archive.destroy', $asset->id) . "'", false);
     }
 
-    public function test_authorized_staff_can_delete_asset_and_removes_physical_file(): void
+    public function test_authorized_staff_can_soft_delete_asset_to_trash_keeping_physical_file(): void
     {
         Storage::disk('public')->put('designs/salah_upload.pdf', 'dummy-pdf-content');
 
@@ -333,11 +333,12 @@ class MultiDesignUploadTest extends TestCase
         $response->assertOk()
             ->assertJson([
                 'success' => true,
+                'trashed' => true,
                 'status_reverted' => false,
             ]);
 
-        $this->assertDatabaseMissing('design_assets', ['id' => $asset->id]);
-        Storage::disk('public')->assertMissing('designs/salah_upload.pdf');
+        $this->assertSoftDeleted('design_assets', ['id' => $asset->id, 'deleted_by' => $this->designer->id]);
+        Storage::disk('public')->assertExists('designs/salah_upload.pdf');
     }
 
     public function test_deleting_last_final_print_asset_reverts_ready_to_print_order_to_in_progress(): void
@@ -361,11 +362,12 @@ class MultiDesignUploadTest extends TestCase
         $response->assertOk()
             ->assertJson([
                 'success' => true,
+                'trashed' => true,
                 'status_reverted' => true,
             ]);
 
-        $this->assertDatabaseMissing('design_assets', ['id' => $asset->id]);
-        Storage::disk('public')->assertMissing('designs/sole_final.pdf');
+        $this->assertSoftDeleted('design_assets', ['id' => $asset->id]);
+        Storage::disk('public')->assertExists('designs/sole_final.pdf');
         $this->assertSame('in_progress', $this->order->fresh()->work_status);
     }
 

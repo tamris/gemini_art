@@ -312,41 +312,43 @@
         <!-- Main Workspace Area (Full-Width Fluid Responsive) -->
         <main class="flex-1 w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6">
 
-            <!-- Flash Notifications -->
+            <!-- Flash Notifications (Auto-dismiss with pause on hover) -->
             @if(session('success'))
-            <div class="mb-5 p-3 bg-emerald-100 border-[1.5px] border-slate-900 rounded-xl shadow-[2px_2px_0px_0px_#0f172a] flex items-center justify-between gap-3">
+            <div data-flash-alert data-auto-dismiss="4000" role="status" class="relative overflow-hidden mb-4 p-3 bg-emerald-100 border-[1.5px] border-slate-900 rounded-xl shadow-[2px_2px_0px_0px_#0f172a] flex items-center justify-between gap-3 transition-all duration-300">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-7 h-7 rounded-lg bg-emerald-400 border border-slate-900 shadow-[1px_1px_0px_0px_#0f172a] flex items-center justify-center text-slate-950 shrink-0">
                         <x-icon name="check-circle-2" class="w-4 h-4" stroke-width="2.5" />
                     </div>
-                    <p class="font-extrabold text-xs sm:text-sm text-slate-900 truncate">{{ session('success') }}</p>
+                    <p class="font-extrabold text-xs sm:text-sm text-slate-900 leading-snug">{{ session('success') }}</p>
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" class="w-6 h-6 rounded-md border border-slate-900 bg-white hover:bg-slate-100 font-black text-xs text-slate-700 flex items-center justify-center cursor-pointer shadow-[1px_1px_0px_0px_#0f172a] active:translate-x-[0.5px] active:translate-y-[0.5px]">✕</button>
+                <button type="button" onclick="dismissFlashAlert(this.closest('[data-flash-alert]'))" aria-label="Tutup notifikasi" class="w-6 h-6 shrink-0 rounded-md border border-slate-900 bg-white hover:bg-slate-100 font-black text-xs text-slate-700 flex items-center justify-center cursor-pointer shadow-[1px_1px_0px_0px_#0f172a] active:translate-x-[0.5px] active:translate-y-[0.5px]">✕</button>
+                <div data-flash-progress class="absolute bottom-0 left-0 h-0.5 bg-emerald-600/70 w-full origin-left"></div>
             </div>
             @endif
 
             @if(session('info'))
-            <div class="mb-5 p-3 bg-sky-100 border-[1.5px] border-slate-900 rounded-xl shadow-[2px_2px_0px_0px_#0f172a] flex items-center justify-between gap-3">
+            <div data-flash-alert data-auto-dismiss="4500" role="status" class="relative overflow-hidden mb-4 p-3 bg-sky-100 border-[1.5px] border-slate-900 rounded-xl shadow-[2px_2px_0px_0px_#0f172a] flex items-center justify-between gap-3 transition-all duration-300">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-7 h-7 rounded-lg bg-sky-300 border border-slate-900 shadow-[1px_1px_0px_0px_#0f172a] flex items-center justify-center text-slate-950 shrink-0">
                         <x-icon name="info" class="w-4 h-4" stroke-width="2.5" />
                     </div>
-                    <p class="font-extrabold text-xs sm:text-sm text-slate-900 truncate">{{ session('info') }}</p>
+                    <p class="font-extrabold text-xs sm:text-sm text-slate-900 leading-snug">{{ session('info') }}</p>
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" class="w-6 h-6 rounded-md border border-slate-900 bg-white hover:bg-slate-100 font-black text-xs text-slate-700 flex items-center justify-center cursor-pointer shadow-[1px_1px_0px_0px_#0f172a] active:translate-x-[0.5px] active:translate-y-[0.5px]">✕</button>
+                <button type="button" onclick="dismissFlashAlert(this.closest('[data-flash-alert]'))" aria-label="Tutup notifikasi" class="w-6 h-6 shrink-0 rounded-md border border-slate-900 bg-white hover:bg-slate-100 font-black text-xs text-slate-700 flex items-center justify-center cursor-pointer shadow-[1px_1px_0px_0px_#0f172a] active:translate-x-[0.5px] active:translate-y-[0.5px]">✕</button>
+                <div data-flash-progress class="absolute bottom-0 left-0 h-0.5 bg-sky-600/70 w-full origin-left"></div>
             </div>
             @endif
 
             @if(session('error') || $errors->any())
-            <div class="mb-5 p-3.5 bg-rose-100 border-[1.5px] border-slate-900 rounded-xl shadow-[2px_2px_0px_0px_#0f172a]">
-                <div class="flex items-center justify-between gap-3 mb-2">
+            <div data-flash-alert data-auto-dismiss="7000" role="alert" class="relative overflow-hidden mb-4 p-3.5 bg-rose-100 border-[1.5px] border-slate-900 rounded-xl shadow-[2px_2px_0px_0px_#0f172a] transition-all duration-300">
+                <div class="flex items-center justify-between gap-3 {{ $errors->any() ? 'mb-2' : '' }}">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <div class="w-7 h-7 rounded-lg bg-rose-400 border border-slate-900 shadow-[1px_1px_0px_0px_#0f172a] flex items-center justify-center text-white shrink-0">
                             <x-icon name="alert-triangle" class="w-4 h-4 text-white" stroke-width="2.5" />
                         </div>
-                        <p class="font-black text-xs sm:text-sm text-slate-900">{{ session('error') ?? 'Terjadi kesalahan pada input data:' }}</p>
+                        <p class="font-black text-xs sm:text-sm text-slate-900 leading-snug">{{ session('error') ?? 'Terjadi kesalahan pada input data:' }}</p>
                     </div>
-                    <button type="button" onclick="this.closest('.mb-5').remove()" class="w-6 h-6 rounded-md border border-slate-900 bg-white hover:bg-slate-100 font-black text-xs text-slate-700 flex items-center justify-center cursor-pointer shadow-[1px_1px_0px_0px_#0f172a] active:translate-x-[0.5px] active:translate-y-[0.5px]">✕</button>
+                    <button type="button" onclick="dismissFlashAlert(this.closest('[data-flash-alert]'))" aria-label="Tutup notifikasi" class="w-6 h-6 shrink-0 rounded-md border border-slate-900 bg-white hover:bg-slate-100 font-black text-xs text-slate-700 flex items-center justify-center cursor-pointer shadow-[1px_1px_0px_0px_#0f172a] active:translate-x-[0.5px] active:translate-y-[0.5px]">✕</button>
                 </div>
                 @if($errors->any())
                 <ul class="list-disc list-inside text-xs font-bold text-rose-950 pl-9 space-y-1">
@@ -355,6 +357,7 @@
                     @endforeach
                 </ul>
                 @endif
+                <div data-flash-progress class="absolute bottom-0 left-0 h-0.5 bg-rose-600/70 w-full origin-left"></div>
             </div>
             @endif
 
@@ -481,11 +484,15 @@
             <!-- Modal Body (Preview Content Area) -->
             <div class="flex-1 overflow-auto p-4 bg-slate-950/5 dark:bg-slate-950/40 flex items-center justify-center min-h-[350px] relative">
                 
-                <!-- Loading State (Soft Neo-Brutalism Spinner) -->
-                <div id="preview-loader" class="flex flex-col items-center justify-center p-8 space-y-3.5 text-center">
-                    <div class="relative w-12 h-12 flex items-center justify-center">
-                        <div class="w-12 h-12 rounded-full border-4 border-slate-200 dark:border-slate-800 border-t-amber-400 border-r-slate-800 animate-spin"></div>
-                        <x-icon name="cloud" class="w-5 h-5 text-slate-800 dark:text-slate-200 absolute" />
+                <!-- Loading State (High-Contrast SVG Spinner for Light & Dark Mode) -->
+                <div id="preview-loader" class="flex flex-col items-center justify-center p-8 space-y-3.5 text-center" role="status" aria-live="polite">
+                    <div class="relative w-14 h-14 flex items-center justify-center">
+                        <svg class="w-14 h-14 animate-spin" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                            <circle cx="28" cy="28" r="23" stroke-width="4.5" class="stroke-slate-200 dark:stroke-slate-700/80" />
+                            <path d="M28 5 A23 23 0 0 1 51 28" stroke-width="4.5" stroke-linecap="round" class="stroke-amber-400" />
+                            <path d="M51 28 A23 23 0 0 1 44.26 44.26" stroke-width="4.5" stroke-linecap="round" class="stroke-slate-900 dark:stroke-sky-400" />
+                        </svg>
+                        <x-icon name="cloud" class="w-5 h-5 text-slate-800 dark:text-amber-300 absolute" />
                     </div>
                     <div class="space-y-1">
                         <p class="text-xs font-black text-slate-900 dark:text-white tracking-wide">Mengunduh Pratinjau dari Cloud Storage...</p>
@@ -495,12 +502,12 @@
 
                 <!-- Error State -->
                 <div id="preview-container-error" class="hidden text-center p-8 max-w-md mx-auto space-y-3">
-                    <div class="w-14 h-14 rounded-2xl bg-rose-100 border-2 border-slate-900 flex items-center justify-center mx-auto shadow-[2.5px_2.5px_0px_0px_#0f172a]">
-                        <x-icon name="alert-triangle" class="w-7 h-7 text-rose-600" />
+                    <div class="w-14 h-14 rounded-2xl bg-rose-100 dark:bg-rose-950/60 border-2 border-slate-900 dark:border-rose-500/60 flex items-center justify-center mx-auto shadow-[2.5px_2.5px_0px_0px_#0f172a]">
+                        <x-icon name="alert-triangle" class="w-7 h-7 text-rose-600 dark:text-rose-400" />
                     </div>
                     <div>
-                        <h4 class="font-black text-base text-slate-900">Gagal Memuat Pratinjau</h4>
-                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                        <h4 class="font-black text-base text-slate-900 dark:text-white">Gagal Memuat Pratinjau</h4>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
                             Terjadi kendala saat memuat berkas langsung di browser. Anda tetap dapat membukanya melalui tombol tab baru atau download langsung.
                         </p>
                     </div>
@@ -526,13 +533,13 @@
 
                 <!-- Non-previewable / Vector / RAW File Fallback -->
                 <div id="preview-container-fallback" class="hidden text-center p-8 max-w-md mx-auto space-y-3">
-                    <div class="w-16 h-16 rounded-2xl bg-amber-100 border-2 border-slate-900 flex items-center justify-center mx-auto shadow-[2.5px_2.5px_0px_0px_#0f172a]">
-                        <x-icon name="file" class="w-8 h-8 text-amber-800" />
+                    <div class="w-16 h-16 rounded-2xl bg-amber-100 dark:bg-amber-950/60 border-2 border-slate-900 dark:border-amber-400/60 flex items-center justify-center mx-auto shadow-[2.5px_2.5px_0px_0px_#0f172a]">
+                        <x-icon name="file" class="w-8 h-8 text-amber-800 dark:text-amber-300" />
                     </div>
                     <div>
-                        <h4 class="font-black text-base text-slate-900">Format File Khusus Produksi</h4>
-                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                            Format berkas ini (<span id="preview-fallback-ext" class="font-mono font-bold uppercase text-slate-900">FILE</span>) adalah file mentah percetakan. Gunakan tombol download di atas untuk membukanya pada software CorelDRAW, Photoshop, atau Illustrator.
+                        <h4 class="font-black text-base text-slate-900 dark:text-white">Format File Khusus Produksi</h4>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                            Format berkas ini (<span id="preview-fallback-ext" class="font-mono font-bold uppercase text-slate-900 dark:text-amber-300">FILE</span>) adalah file mentah percetakan. Gunakan tombol download di atas untuk membukanya pada software CorelDRAW, Photoshop, atau Illustrator.
                         </p>
                     </div>
                     <a id="preview-fallback-download" href="#" class="inline-flex neo-btn bg-emerald-300 hover:bg-emerald-400 text-xs py-2 px-4 font-black text-slate-950 gap-2">
@@ -1036,6 +1043,68 @@
             localStorage.setItem('theme', isDark ? 'dark' : 'light');
             document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', isDark ? 'dark' : 'light');
         }
+
+        function dismissFlashAlert(el) {
+            if (!el || el.dataset.dismissed === '1') return;
+            el.dataset.dismissed = '1';
+            el.style.maxHeight = el.offsetHeight + 'px';
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(-4px)';
+            setTimeout(() => {
+                el.style.maxHeight = '0px';
+                el.style.marginBottom = '0px';
+                el.style.paddingTop = '0px';
+                el.style.paddingBottom = '0px';
+                el.style.borderWidth = '0px';
+            }, 180);
+            setTimeout(() => el.remove(), 420);
+        }
+        window.dismissFlashAlert = dismissFlashAlert;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('[data-flash-alert][data-auto-dismiss]').forEach((alertEl) => {
+                const duration = parseInt(alertEl.dataset.autoDismiss || '4000', 10);
+                if (!duration || duration <= 0) return;
+
+                const bar = alertEl.querySelector('[data-flash-progress]');
+                let remaining = duration;
+                let startedAt = Date.now();
+                let timerId = null;
+
+                const startCountdown = () => {
+                    startedAt = Date.now();
+                    if (bar) {
+                        const startScale = Math.max(0, remaining / duration);
+                        bar.style.transition = 'none';
+                        bar.style.transform = `scaleX(${startScale})`;
+                        requestAnimationFrame(() => {
+                            bar.style.transition = `transform ${remaining}ms linear`;
+                            bar.style.transform = 'scaleX(0)';
+                        });
+                    }
+                    timerId = setTimeout(() => dismissFlashAlert(alertEl), remaining);
+                };
+
+                const pauseCountdown = () => {
+                    if (!timerId) return;
+                    clearTimeout(timerId);
+                    timerId = null;
+                    remaining = Math.max(400, remaining - (Date.now() - startedAt));
+                    if (bar) {
+                        const currentScale = Math.max(0, remaining / duration);
+                        bar.style.transition = 'none';
+                        bar.style.transform = `scaleX(${currentScale})`;
+                    }
+                };
+
+                alertEl.addEventListener('mouseenter', pauseCountdown);
+                alertEl.addEventListener('mouseleave', () => {
+                    if (alertEl.dataset.dismissed !== '1') startCountdown();
+                });
+
+                startCountdown();
+            });
+        });
     </script>
 
     @stack('scripts')

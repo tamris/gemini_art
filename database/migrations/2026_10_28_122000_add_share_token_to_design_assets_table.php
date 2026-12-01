@@ -2,9 +2,9 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use App\Models\DesignAsset;
 
 return new class extends Migration
 {
@@ -17,10 +17,14 @@ return new class extends Migration
             $table->string('share_token', 64)->nullable()->unique()->after('file_name');
         });
 
-        // Populate existing assets with unique tokens
-        DesignAsset::all()->each(function ($asset) {
-            $asset->share_token = Str::random(32);
-            $asset->save();
+        // Populate existing assets with unique tokens using Query Builder
+        // (avoids Eloquent global scopes like SoftDeletes before later migrations run)
+        DB::table('design_assets')->select('id')->orderBy('id')->chunk(100, function ($assets) {
+            foreach ($assets as $asset) {
+                DB::table('design_assets')
+                    ->where('id', $asset->id)
+                    ->update(['share_token' => Str::random(32)]);
+            }
         });
     }
 
