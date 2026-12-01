@@ -182,6 +182,9 @@
                                        class="neo-checkbox">
                             </th>
                             <th scope="col" class="py-3 px-3 whitespace-nowrap">No. Order</th>
+                            @if(Auth::user()->isOwner())
+                            <th scope="col" class="py-3 px-3 whitespace-nowrap">Cabang</th>
+                            @endif
                             <th scope="col" class="py-3 px-3 whitespace-nowrap">Customer &amp; Rincian</th>
                             <th scope="col" class="py-3 px-3 whitespace-nowrap">Status Kerja</th>
                             <th scope="col" class="py-3 px-3 whitespace-nowrap">Pembayaran</th>
@@ -215,22 +218,24 @@
                                 @endif
                             </td>
 
-                            <!-- Order Number, Date, Branch & Type -->
+                            <!-- Order Number & Date -->
                             <td class="py-3 px-3 whitespace-nowrap align-middle">
                                 <a href="{{ route('orders.show', $order->id) }}" class="font-mono font-bold text-slate-900 dark:text-white underline decoration-slate-400 underline-offset-2 hover:text-blue-700 dark:hover:text-amber-400">
                                     {{ $order->order_number }}
                                 </a>
-                                <div class="mt-1 flex items-center gap-1.5 text-[10px]">
-                                    <span class="text-slate-500 dark:text-slate-400 font-medium tabular-nums">
-                                        {{ $order->created_at->format('d M Y, H:i') }}
-                                    </span>
-                                    @if(Auth::user()->isOwner() && $order->branch)
-                                        <span class="px-1.5 py-0.2 rounded border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase">
-                                            {{ $order->branch->code }}
-                                        </span>
-                                    @endif
+                                <div class="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400 font-medium tabular-nums">
+                                    {{ $order->created_at->format('d M Y, H:i') }}
                                 </div>
                             </td>
+
+                            <!-- Branch (Khusus Owner) -->
+                            @if(Auth::user()->isOwner())
+                            <td class="py-3 px-3 whitespace-nowrap align-middle">
+                                <span class="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold text-[10px] uppercase">
+                                    {{ $order->branch?->code ?? '-' }}
+                                </span>
+                            </td>
+                            @endif
 
                             <!-- Customer & Title -->
                             <td class="py-3 px-3 align-middle max-w-[300px]">
@@ -312,7 +317,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center text-slate-400 dark:text-slate-500 font-semibold">
+                            <td colspan="{{ Auth::user()->isOwner() ? '8' : '7' }}" class="py-12 text-center text-slate-400 dark:text-slate-500 font-semibold">
                                 Tidak ditemukan order yang sesuai dengan kriteria filter.
                             </td>
                         </tr>
