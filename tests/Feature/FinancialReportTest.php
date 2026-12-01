@@ -193,4 +193,137 @@ class FinancialReportTest extends TestCase
         $responseCustom->assertViewHas('totalRevenue', 999000.0);
         $responseCustom->assertSee('999.000');
     }
+
+    public function test_cross_month_settlement_and_split_dp_match_cogs_proportionally(): void
+    {
+        $lastMonth = Carbon::now()->subMonthNoOverflow()->startOfMonth()->addDays(10);
+        $thisMonth = Carbon::now()->startOfMonth()->addHours(9);
+
+        // Order A created last month (1.000.000, HPP 600.000), settled 100% this month
+        $orderA = Order::create([
+            'branch_id' => $this->branchA->id,
+            'user_id' => $this->cashierA->id,
+            'order_number' => 'KTR-PREV-001',
+            'customer_name' => 'Instansi Lintas Bulan',
+            'order_type' => 'design_printing',
+            'total_amount' => 1000000,
+            'total_cost' => 600000,
+            'paid_amount' => 1000000,
+            'payment_status' => 'paid',
+            'work_status' => 'completed',
+        ]);
+        \Illuminate\Support\Facades\DB::table('orders')
+            ->where('id', $orderA->id)
+            ->update(['created_at' => $lastMonth->format('Y-m-d H:i:s')]);
+
+        $settleA = CashMovement::create([
+            'branch_id' => $this->branchA->id,
+            'order_id' => $orderA->id,
+            'user_id' => $this->cashierA->id,
+            'type' => 'in',
+            'amount' => 1000000,
+            'payment_method' => 'transfer',
+            'category' => 'order_settlement',
+            'notes' => 'Pelunasan lintas bulan',
+        ]);
+        \Illuminate\Support\Facades\DB::table('cash_movements')
+            ->where('id', $settleA->id)
+            ->update(['created_at' => $thisMonth->format('Y-m-d H:i:s')]);
+
+        // Order B created last month (1.000.000, HPP 500.000): 40% DP last month + 60% settlement this month
+        $orderB = Order::create([
+            'branch_id' => $this->branchA->id,
+            'user_id' => $this->cashierA->id,
+            'order_number' => 'KTR-PREV-002',
+            'customer_name' => 'Klien Split DP',
+            'order_type' => 'design_printing',
+            'total_amount' => 1000000,
+            'total_cost' => 500000,
+            'paid_amount' => 1000000,
+            'payment_status' => 'paid',
+            'work_status' => 'completed',
+        ]);
+        \Illuminate\Support\Facades\DB::table('orders')
+            ->where('id', $orderB->id)
+            ->update(['created_at' => $lastMonth->format('Y-m-d H:i:s')]);
+
+        $dpB = CashMovement::create([
+            'branch_id' => $this->branchA->id,
+            'order_id' => $orderB->id,
+            'user_id' => $this->cashierA->id,
+            'type' => 'in',
+            'amount' => 400000,
+            'payment_method' => 'cash',
+            'category' => 'order_dp',
+            'notes' => 'DP 40% bulan lalu',
+        ]);
+        \Illuminate\Support\Facades\DB::table('cash_movements')
+            ->where('id', $dpB->id)
+            ->update(['created_at' => $lastMonth->format('Y-m-d H:i:s')]);
+
+        $settleB = CashMovement::create([
+            'branch_id' => $this->branchA->id,
+            'order_id' => $orderB->id,
+            'user_id' => $this->cashierA->id,
+            'type' => 'in',
+            'amount' => 600000,
+            'payment_method' => 'transfer',
+            'category' => 'order_settlement',
+            'notes' => 'Pelunasan 60% bulan ini',
+        ]);
+        \Illuminate\Support\Facades\DB::table('cash_movements')
+            ->where('id', $settleB->id)
+            ->update(['created_at' => $thisMonth->format('Y-m-d H:i:s')]);
+
+        // Last month report: Omset 400k, COGS = 40% of 500k = 200k, Gross/Net Profit = 200k (50%)
+        $lastMonthRes = $this->actingAs($this->owner)->get(route('reports.finance', ['period' => 'last_month']));
+        $lastMonthRes->assertOk();
+        $lastMonthRes->assertViewHas('totalRevenue', 400000.0);
+        $lastMonthRes->assertViewHas('totalCogs', 200000.0);
+        $lastMonthRes->assertViewHas('netRealProfit', 200000.0);
+        $lastMonthRes->assertViewHas('profitMargin', 50.0);
+
+        // This month report: Omset 1.600k, COGS = 600k (A) + 300k (60% of B) = 900k, Net Profit = 700k (43.8%)
+        $thisMonthRes = $this->actingAs($this->owner)->get(route('reports.finance', ['period' => 'this_month']));
+        $thisMonthRes->assertOk();
+        $thisMonthRes->assertViewHas('totalRevenue', 1600000.0);
+        $thisMonthRes->assertViewHas('totalCogs', 900000.0);
+        $thisMonthRes->assertViewHas('grossProfit', 700000.0);
+        $thisMonthRes->assertViewHas('netRealProfit', 700000.0);
+        $thisMonthRes->assertViewHas('profitMargin', 43.8);
+    }
+
+    public function test_incomplete_hpp_paid_orders_display_estimation_notice_and_link(): void
+    {
+        $orderNoCost = Order::create([
+            'branch_id' => $this->branchA->id,
+            'user_id' => $this->cashierA->id,
+            'order_number' => 'KTR-NOCOST-001',
+            'customer_name' => 'Belum Isi Modal',
+            'order_type' => 'design_printing',
+            'total_amount' => 500000,
+            'total_cost' => null,
+            'paid_amount' => 500000,
+            'payment_status' => 'paid',
+            'work_status' => 'completed',
+        ]);
+
+        CashMovement::create([
+            'branch_id' => $this->branchA->id,
+            'order_id' => $orderNoCost->id,
+            'user_id' => $this->cashierA->id,
+            'type' => 'in',
+            'amount' => 500000,
+            'payment_method' => 'transfer',
+            'category' => 'order_settlement',
+            'notes' => 'Lunas tanpa input HPP',
+        ]);
+
+        $res = $this->actingAs($this->owner)->get(route('reports.finance', ['period' => 'this_month']));
+        $res->assertOk();
+        $res->assertViewHas('incompleteCostOrdersCount', 1);
+        $res->assertSee('Estimasi');
+        $res->assertSee('1 order belum isi HPP');
+        $res->assertSee('Lengkapi HPP');
+    }
 }

@@ -6,19 +6,12 @@
 <div class="space-y-6">
 
     <!-- Header Section -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-[1.5px] border-slate-800 dark:border-slate-800">
-        <div>
-            <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Workdesk Antrean Desainer</h1>
-            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">
-                Pengerjaan aset desain, penyesuaian spesifikasi cetak, dan upload file final siap produksi.
-            </p>
-        </div>
-        <div class="flex items-center gap-2">
-            <a href="{{ route('archive.index') }}" class="neo-btn bg-amber-200 hover:bg-amber-300 dark:bg-amber-300 dark:hover:bg-amber-400 dark:text-slate-950 text-xs py-2 px-3.5 text-slate-900 flex items-center gap-2 font-black shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000] dark:border-slate-800">
-                <x-icon name="archive" class="w-4 h-4" />
-                <span>Arsip Desain</span>
-            </a>
-        </div>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Workdesk Antrean Desainer</h1>
+        <a href="{{ route('archive.index') }}" class="neo-btn bg-amber-200 hover:bg-amber-300 dark:bg-amber-300 dark:hover:bg-amber-400 dark:text-slate-950 text-xs py-2 px-3.5 text-slate-900 flex items-center gap-2 font-black self-start sm:self-auto shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000] dark:border-slate-800">
+            <x-icon name="archive" class="w-4 h-4" />
+            <span>Arsip Desain</span>
+        </a>
     </div>
 
     <!-- Filter Bar (Instant Auto-Filter) -->
@@ -30,7 +23,7 @@
                 @php
                     $workdeskBranchOpts = ['' => 'Semua Cabang'];
                     foreach($branches as $b) {
-                        $workdeskBranchOpts[$b->id] = $b->code . ' - ' . $b->name;
+                        $workdeskBranchOpts[$b->id] = $b->code . ' - ' . $b->clean_name;
                     }
                 @endphp
                 <x-neo-select name="branch_id" :options="$workdeskBranchOpts" :value="request('branch_id')" />
@@ -52,7 +45,7 @@
             </div>
 
             <label class="h-10 flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100 cursor-pointer bg-white dark:bg-[#0c1222] border-[1.5px] border-slate-300 dark:border-slate-600 rounded-xl px-3.5 shadow-[1.5px_1.5px_0px_0px_#e2e8f0] dark:shadow-[2px_2px_0px_0px_#334155] hover:border-slate-800 dark:hover:border-slate-400 transition-colors select-none">
-                <input type="checkbox" name="my_jobs" value="1" {{ request('my_jobs') ? 'checked' : '' }} class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-amber-500 focus:ring-amber-400 cursor-pointer">
+                <input type="checkbox" name="my_jobs" value="1" {{ request('my_jobs') ? 'checked' : '' }} class="neo-checkbox">
                 <span>Hanya Tiket Saya</span>
             </label>
 
@@ -66,67 +59,78 @@
     <!-- Filter Results Container (Live Smooth Replacement) -->
     <div id="filter-results-container" class="space-y-6">
         <!-- Jobs Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         @forelse($jobs as $job)
-        <div class="neo-box p-5 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] flex flex-col justify-between hover:translate-y-[-2px] transition-transform {{ $job->order->work_status === 'revision' ? 'ring-2 ring-rose-500 shadow-[4px_4px_0px_0px_#f43f5e]' : '' }}">
-            <div>
+        <div class="neo-box p-5 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] flex flex-col justify-between gap-4 hover:translate-y-[-2px] transition-transform {{ $job->order->work_status === 'revision' ? 'ring-2 ring-rose-500 shadow-[4px_4px_0px_0px_#f43f5e]' : '' }}">
+            <div class="space-y-3">
                 <!-- Top Status Bar -->
-                <div class="flex items-center justify-between pb-3 border-b-[1.5px] border-slate-200 dark:border-slate-800 mb-3">
-                    <div class="flex items-center gap-1.5">
-                        <span class="font-mono text-xs font-bold bg-slate-100 dark:bg-slate-800 border-[1.5px] border-slate-800 dark:border-slate-700 px-2 py-0.5 rounded-lg shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#000000] text-slate-900 dark:text-white">
-                            {{ $job->order->order_number }}
-                        </span>
-                        <span class="text-[10px] font-black px-1.5 py-0.5 rounded-md border-[1.5px] border-slate-800 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-200">
-                            {{ $job->order->branch->code }}
-                        </span>
-                    </div>
+                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-slate-800">
+                    <a href="{{ route('orders.show', $job->order->id) }}" class="font-mono text-xs font-black text-slate-900 dark:text-white hover:text-blue-700 dark:hover:text-amber-400 underline truncate">
+                        {{ $job->order->order_number }}
+                    </a>
                     @if($job->order->work_status === 'revision')
-                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full border-[1.5px] border-slate-900 dark:border-rose-500/50 bg-rose-400 dark:bg-rose-500/20 text-slate-950 dark:text-rose-300 flex items-center gap-1 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#000000]">
+                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full border-[1.5px] border-slate-900 dark:border-rose-500/50 bg-rose-400 dark:bg-rose-500/20 text-slate-950 dark:text-rose-300 flex items-center gap-1 shrink-0">
                             <x-icon name="alert-triangle" class="w-3 h-3 text-slate-950 dark:text-rose-400" />
-                            <span>Revisi (Ke-{{ $job->revision_count ?? 1 }})</span>
+                            <span>Revisi #{{ $job->revision_count ?? 1 }}</span>
                         </span>
                     @else
-                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full border-[1.5px] border-slate-800 dark:border-slate-700 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#000000] {{ $job->order->status_color_class }}">
+                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full border border-slate-800 dark:border-slate-700 shrink-0 {{ $job->order->status_color_class }}">
                             {{ $job->order->status_label }}
                         </span>
                     @endif
                 </div>
 
                 <!-- Title & Customer -->
-                <h3 class="font-black text-base text-slate-900 dark:text-white mb-1 leading-snug">
-                    {{ $job->title }}
-                </h3>
-                <div class="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-3">
-                    Customer: <span class="font-bold text-slate-900 dark:text-white">{{ $job->order->customer_name }}</span>
-                    @if($job->order->customer_phone)
-                        &bull; {{ $job->order->customer_phone }}
-                    @endif
+                <div>
+                    <h3 class="font-black text-base text-slate-900 dark:text-white leading-snug">
+                        {{ $job->title }}
+                    </h3>
+                    <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        {{ $job->order->customer_name }}
+                        @if($job->order->customer_phone)
+                            &bull; {{ $job->order->customer_phone }}
+                        @endif
+                    </div>
                 </div>
 
-                <!-- Specs Grid -->
-                <div class="grid grid-cols-3 gap-2 mb-3 text-xs">
-                    <div class="p-2.5 bg-slate-50 dark:bg-slate-900 border-[1.5px] border-slate-200 dark:border-slate-800 rounded-xl">
-                        <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block mb-0.5">Dimensi</span>
-                        <span class="font-extrabold text-slate-900 dark:text-white font-mono truncate block">{{ $job->dimensions ?? '-' }}</span>
+                <!-- Unified Clean Specs & Meta Card -->
+                <div class="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Dimensi</span>
+                        <span class="font-bold text-slate-900 dark:text-white text-right truncate" title="{{ $job->clean_dimensions ?? '-' }}">{{ $job->clean_dimensions ?? '-' }}</span>
                     </div>
-                    <div class="p-2.5 bg-slate-50 dark:bg-slate-900 border-[1.5px] border-slate-200 dark:border-slate-800 rounded-xl">
-                        <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block mb-0.5">Bahan</span>
-                        <span class="font-bold text-slate-900 dark:text-white truncate block">{{ $job->material_notes ?? '-' }}</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Bahan</span>
+                        <span class="font-bold text-slate-900 dark:text-white text-right truncate" title="{{ $job->material_notes ?? '-' }}">{{ $job->material_notes ?? '-' }}</span>
                     </div>
-                    <div class="p-2.5 bg-slate-50 dark:bg-slate-900 border-[1.5px] border-slate-200 dark:border-slate-800 rounded-xl">
-                        <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block mb-0.5">Qty Cetak</span>
-                        <span class="font-black text-amber-900 dark:text-amber-400 font-mono truncate block">
-                            {{ $job->order->items->first()?->qty ?? 1 }} Pcs
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Qty &bull; Berkas</span>
+                        <span class="font-bold text-right">
+                            <span class="font-mono font-black text-amber-800 dark:text-amber-400">{{ $job->order->items->first()?->qty ?? 1 }} Pcs</span>
+                            <span class="text-slate-400 mx-1">&bull;</span>
+                            <span class="text-slate-800 dark:text-slate-200">{{ $job->assets->count() }} File</span>
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80 dark:border-slate-800">
+                        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Deadline</span>
+                        <span class="font-black {{ $job->deadline_at && $job->deadline_at->isPast() ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white' }}">
+                            {{ $job->deadline_at ? $job->deadline_at->format('d M, H:i') : '-' }}
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Desainer</span>
+                        <span class="font-bold {{ $job->designer ? 'text-slate-800 dark:text-slate-200' : 'text-amber-700 dark:text-amber-400' }} truncate">
+                            {{ $job->designer ? $job->designer->name : 'Belum Ditugaskan' }}
                         </span>
                     </div>
                 </div>
 
-                <!-- Revision Notes Snippet (Priority for Designer) -->
+                <!-- Revision Notes Snippet (Priority) -->
                 @if($job->revision_notes)
-                <div class="p-3 bg-rose-50 dark:bg-rose-950/30 border-[1.5px] border-rose-300 dark:border-rose-900/50 rounded-xl text-xs mb-3 shadow-[1.5px_1.5px_0px_0px_#fecdd3] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
-                    <div class="flex items-center gap-1.5 font-black text-rose-900 dark:text-rose-300 mb-1 text-[10px] uppercase tracking-wide">
-                        <x-icon name="alert-circle" class="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-                        <span>Catatan Revisi Pelanggan (Prioritas):</span>
+                <div class="p-2.5 bg-rose-50 dark:bg-rose-950/30 border border-rose-300 dark:border-rose-900/50 rounded-xl text-xs">
+                    <div class="flex items-center gap-1.5 font-black text-rose-900 dark:text-rose-300 mb-0.5 text-[10px] uppercase tracking-wide">
+                        <x-icon name="alert-circle" class="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+                        <span>Catatan Revisi</span>
                     </div>
                     <p class="text-rose-950 dark:text-rose-200 font-bold leading-relaxed">{{ $job->revision_notes }}</p>
                 </div>
@@ -134,58 +138,37 @@
 
                 <!-- Brief Notes Snippet -->
                 @if($job->brief_notes)
-                <div class="p-3 bg-amber-50 dark:bg-amber-950/20 border-[1.5px] border-amber-300 dark:border-amber-900/50 rounded-xl text-xs mb-3">
-                    <span class="font-black text-amber-900 dark:text-amber-300 block mb-0.5 text-[10px] uppercase tracking-wide">Brief Catatan:</span>
-                    <p class="text-amber-950 dark:text-amber-200 line-clamp-3 font-medium leading-relaxed">{{ $job->brief_notes }}</p>
+                <div class="p-2.5 bg-amber-50 dark:bg-amber-950/20 border border-amber-300 dark:border-amber-900/50 rounded-xl text-xs">
+                    <p class="text-amber-950 dark:text-amber-200 line-clamp-2 font-medium leading-relaxed">{{ $job->brief_notes }}</p>
                 </div>
                 @endif
-
-                <!-- Uploaded Assets Badge -->
-                <div class="mb-3 text-xs flex items-center justify-between px-1">
-                    <span class="text-slate-500 dark:text-slate-400 font-medium">File Terunggah:</span>
-                    <span class="font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-2 py-0.5 rounded-lg">
-                        {{ $job->assets->count() }} File
-                    </span>
-                </div>
-
-                <!-- Deadline & Assigned Designer -->
-                <div class="p-2.5 bg-slate-50 dark:bg-slate-900 border-[1.5px] border-slate-200 dark:border-slate-800 rounded-xl text-xs space-y-1 mb-4">
-                    <div class="flex justify-between">
-                        <span class="text-slate-500 dark:text-slate-400 font-medium">Deadline:</span>
-                        <span class="font-black {{ $job->deadline_at && $job->deadline_at->isPast() ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white' }}">
-                            {{ $job->deadline_at ? $job->deadline_at->format('d M H:i') : '-' }}
-                        </span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-slate-500 dark:text-slate-400 font-medium">Desainer:</span>
-                        <span class="font-bold text-slate-800 dark:text-slate-200">
-                            {{ $job->designer ? $job->designer->name : 'Belum Ditugaskan' }}
-                        </span>
-                    </div>
-                </div>
             </div>
 
-            <!-- Actions Bar -->
-            <div class="pt-3 border-t-[1.5px] border-slate-200 dark:border-slate-800 space-y-2">
+            <!-- Single-Row Compact Action Bar -->
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
+                <button type="button" 
+                        onclick="openUploadDialog('{{ $job->id }}', '{{ $job->order->order_number }}', '{{ addslashes($job->title) }}')"
+                        class="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl border-[1.5px] border-slate-900 dark:border-slate-700 bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-black cursor-pointer shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                    <x-icon name="upload" class="w-3.5 h-3.5 shrink-0" />
+                    <span>Upload Final</span>
+                </button>
+
                 @if(!$job->designer_id || $job->designer_id !== Auth::id())
-                <form method="POST" action="{{ route('workdesk.claim', $job->id) }}">
+                <form method="POST" action="{{ route('workdesk.claim', $job->id) }}" class="shrink-0">
                     @csrf
-                    <button type="submit" class="w-full neo-btn bg-sky-200 hover:bg-sky-300 dark:bg-sky-400 dark:hover:bg-sky-300 dark:text-slate-950 text-xs py-2 font-black text-slate-900 flex items-center justify-center gap-2 cursor-pointer shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
-                        <x-icon name="user" class="w-3.5 h-3.5" />
-                        <span>Ambil Alih Tiket Ini</span>
+                    <button type="submit"
+                            title="Ambil alih tiket ini"
+                            class="inline-flex items-center justify-center gap-1 h-9 px-3 rounded-xl border-[1.5px] border-slate-800 dark:border-slate-700 bg-sky-200 hover:bg-sky-300 dark:bg-sky-400 dark:hover:bg-sky-300 text-slate-950 text-xs font-black cursor-pointer shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                        <x-icon name="user" class="w-3.5 h-3.5 shrink-0" />
+                        <span>Ambil</span>
                     </button>
                 </form>
                 @endif
 
-                <button type="button" 
-                        onclick="openUploadDialog('{{ $job->id }}', '{{ $job->order->order_number }}', '{{ addslashes($job->title) }}')"
-                        class="w-full neo-btn bg-emerald-400 hover:bg-emerald-300 text-xs py-2 font-black text-slate-950 flex items-center justify-center gap-2 cursor-pointer shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000]">
-                    <x-icon name="upload" class="w-4 h-4" />
-                    <span>Upload File Cetak Final</span>
-                </button>
-
-                <a href="{{ route('orders.show', $job->order->id) }}" class="block text-center text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:underline py-1 transition-colors">
-                    Detail Tiket & File Brief &rarr;
+                <a href="{{ route('orders.show', $job->order->id) }}"
+                   title="Lihat detail tiket & file brief"
+                   class="inline-flex items-center justify-center h-9 px-3 rounded-xl border-[1.5px] border-slate-800 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white text-xs font-bold shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all shrink-0">
+                    Detail
                 </a>
             </div>
         </div>

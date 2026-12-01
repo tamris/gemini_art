@@ -38,6 +38,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <meta name="color-scheme" content="light dark">
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=2">
+    <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
     <script>
         (function () {
             var meta = document.querySelector('meta[name="color-scheme"]');
