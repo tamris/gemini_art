@@ -6,80 +6,70 @@
 <div class="space-y-6">
 
     <!-- Header Section -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-black dark:border-slate-800">
-        <div>
-            <div class="flex items-center gap-2 mb-1">
-                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
-                <span class="text-xs font-black uppercase tracking-wider text-rose-900 dark:text-rose-400">
-                    Konfigurasi Multi-Cabang
-                </span>
-            </div>
-            <h1 class="text-2xl font-black text-black dark:text-white">Daftar Cabang & Outlet Percetakan</h1>
-            <!-- <p class="text-xs font-semibold text-slate-600 mt-0.5">
-                Kelola kode cabang (contoh: CBA, CBB) untuk otomatisasi penomoran order dan struktur path arsip cloud.
-            </p> -->
-        </div>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h1 class="text-2xl font-black text-black dark:text-white">Daftar Cabang</h1>
         <button type="button" 
                 onclick="document.getElementById('add-branch-modal').showModal()"
-                class="neo-btn bg-amber-300 hover:bg-amber-400 dark:bg-amber-400 dark:hover:bg-amber-300 text-xs py-2 px-4 font-black text-black dark:text-slate-950 flex items-center gap-1.5 cursor-pointer dark:border-slate-800 dark:shadow-[2px_2px_0px_0px_#000000]">
+                class="neo-btn bg-amber-300 hover:bg-amber-400 dark:bg-amber-400 dark:hover:bg-amber-300 text-xs py-2 px-4 font-black text-black dark:text-slate-950 flex items-center gap-1.5 cursor-pointer self-start sm:self-auto dark:border-slate-800 dark:shadow-[2px_2px_0px_0px_#000000]">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
             </svg>
-            <span>Tambah Cabang Baru</span>
+            <span>Tambah Cabang</span>
         </button>
     </div>
 
     <!-- Branch Cards Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         @foreach($branches as $b)
-        <div class="neo-box p-4 sm:p-6 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-4">
-            <div class="flex items-start justify-between pb-3 border-b-2 border-black dark:border-slate-800">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2 py-0.5 rounded bg-black dark:bg-slate-800 text-white dark:text-amber-400 border border-transparent dark:border-slate-700 font-mono font-black text-sm">
+        <div class="neo-box p-5 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-3 pb-3 border-b-[1.5px] border-slate-200 dark:border-slate-800">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2 py-0.5 rounded-md bg-black dark:bg-slate-800 text-white dark:text-amber-400 border border-transparent dark:border-slate-700 font-mono font-black text-xs">
                             {{ $b->code }}
                         </span>
-                        <h2 class="font-black text-lg text-black dark:text-white">{{ $b->name }}</h2>
+                        <h2 class="font-black text-base sm:text-lg text-black dark:text-white truncate">{{ $b->clean_name }}</h2>
                     </div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">{{ $b->address ?? 'Alamat belum diatur' }}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1.5 leading-relaxed">
+                        {{ $b->address ?: 'Alamat belum diatur' }}
+                    </p>
+                    @if($b->phone)
+                    <div class="text-[11px] font-bold text-slate-600 dark:text-slate-300 mt-1">
+                        Telp/WA: {{ $b->phone }}
+                    </div>
+                    @endif
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <span class="text-xs font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 border border-black dark:border-slate-700 px-2.5 py-1 rounded-lg">
-                        {{ $b->phone ?? '-' }}
-                    </span>
-                    <button type="button" 
-                            onclick="document.getElementById('edit-branch-modal-{{ $b->id }}').showModal()"
-                            title="Edit data cabang {{ $b->name }}"
-                            aria-label="Edit Cabang"
-                            class="w-8 h-8 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-white shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none flex items-center justify-center transition-all cursor-pointer">
-                        <x-icon name="pencil" class="w-3.5 h-3.5" />
-                    </button>
-                </div>
+                <button type="button" 
+                        onclick="document.getElementById('edit-branch-modal-{{ $b->id }}').showModal()"
+                        title="Edit data cabang {{ $b->clean_name }}"
+                        aria-label="Edit Cabang"
+                        class="w-8 h-8 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-slate-700 text-slate-800 dark:text-white shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none flex items-center justify-center shrink-0 transition-all cursor-pointer">
+                    <x-icon name="pencil" class="w-3.5 h-3.5" />
+                </button>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
                 <a href="{{ route('users.index', ['branch_id' => $b->id]) }}" 
-                   title="Lihat dan kelola staf cabang {{ $b->code }}"
-                   class="p-3 bg-slate-50 dark:bg-slate-900 hover:bg-amber-100/70 dark:hover:bg-slate-800 border-2 border-black dark:border-slate-700 rounded-lg text-center transition-all block group cursor-pointer shadow-[1px_1px_0px_0px_#000] dark:shadow-[1px_1px_0px_0px_#000000]">
-                    <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 group-hover:text-amber-900 dark:group-hover:text-amber-300 block flex items-center justify-center gap-1">
-                        <span>Karyawan</span>
-                        <x-icon name="arrow-right" class="w-2.5 h-2.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                   title="Lihat & kelola staf {{ $b->clean_name }}"
+                   class="p-3 bg-slate-50 dark:bg-slate-900 hover:bg-amber-100/70 dark:hover:bg-slate-800 border-[1.5px] border-black dark:border-slate-700 rounded-xl text-center transition-all flex flex-col justify-center group cursor-pointer shadow-[1.5px_1.5px_0px_0px_#000] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
+                    <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 group-hover:text-amber-900 dark:group-hover:text-amber-300">
+                        Karyawan
                     </span>
-                    <span class="text-base font-black text-black dark:text-white group-hover:text-amber-950 dark:group-hover:text-amber-300">{{ $b->users_count }} Orang</span>
+                    <span class="text-sm sm:text-base font-black text-black dark:text-white mt-0.5">{{ $b->users_count }} Orang</span>
                 </a>
-                <div class="p-3 bg-slate-50 dark:bg-slate-900 border-2 border-black dark:border-slate-700 rounded-lg text-center shadow-[1px_1px_0px_0px_#000] dark:shadow-[1px_1px_0px_0px_#000000]">
-                    <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block">Total Order</span>
-                    <span class="text-base font-black text-black dark:text-white">{{ $b->orders_count }} Order</span>
-                </div>
-                <div class="p-3 bg-amber-100 dark:bg-amber-950/40 border-2 border-black dark:border-slate-700 rounded-lg text-center shadow-[1px_1px_0px_0px_#000] dark:shadow-[1px_1px_0px_0px_#000000]">
-                    <span class="text-[10px] font-black uppercase text-slate-700 dark:text-amber-400 block">Kas Aktif</span>
-                    <span class="text-xs font-black text-black dark:text-white">Rp {{ number_format($b->cash_balance, 0, ',', '.') }}</span>
-                </div>
-            </div>
-
-            <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end text-xs">
-                <a href="{{ route('orders.index', ['branch_id' => $b->id]) }}" class="font-bold text-blue-700 dark:text-sky-400 hover:underline">
-                    Filter Order Cabang Ini →
+                <a href="{{ route('orders.index', ['branch_id' => $b->id]) }}"
+                   title="Lihat semua order {{ $b->clean_name }}"
+                   class="p-3 bg-slate-50 dark:bg-slate-900 hover:bg-sky-100/70 dark:hover:bg-slate-800 border-[1.5px] border-black dark:border-slate-700 rounded-xl text-center transition-all flex flex-col justify-center group cursor-pointer shadow-[1.5px_1.5px_0px_0px_#000] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
+                    <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 group-hover:text-sky-900 dark:group-hover:text-sky-300">
+                        Total Order
+                    </span>
+                    <span class="text-sm sm:text-base font-black text-black dark:text-white mt-0.5">{{ $b->orders_count }}</span>
+                </a>
+                <a href="{{ route('cash.index', ['branch_id' => $b->id]) }}"
+                   title="Lihat buku kas {{ $b->clean_name }}"
+                   class="p-3 bg-amber-100 dark:bg-amber-950/40 hover:bg-amber-200/80 dark:hover:bg-amber-950/60 border-[1.5px] border-black dark:border-slate-700 rounded-xl text-center transition-all flex flex-col justify-center cursor-pointer shadow-[1.5px_1.5px_0px_0px_#000] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
+                    <span class="text-[10px] font-black uppercase text-slate-700 dark:text-amber-400">Kas Laci</span>
+                    <span class="text-sm font-black text-black dark:text-white mt-0.5 whitespace-nowrap">Rp {{ number_format($b->cash_balance, 0, ',', '.') }}</span>
                 </a>
             </div>
         </div>

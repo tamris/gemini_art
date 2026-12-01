@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
@@ -73,7 +74,7 @@ class OrderController extends Controller
         return view('orders.index', compact('orders', 'branches'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $user = Auth::user();
         $branches = Branch::all();
@@ -85,7 +86,71 @@ class OrderController extends Controller
         }
         $designers = $designers->get();
 
-        return view('orders.create-design', compact('branches', 'designers'));
+        $prefillBranchId = $user->branch_id;
+        if ($user->isOwner() && $request->filled('branch_id')) {
+            $requestedBranchId = (int) $request->query('branch_id');
+            if ($branches->contains('id', $requestedBranchId)) {
+                $prefillBranchId = $requestedBranchId;
+            }
+        }
+
+        $prefill = [
+            'customer_name' => trim((string) $request->query('customer_name', '')),
+            'customer_phone' => trim((string) $request->query('customer_phone', '')),
+            'branch_id' => $prefillBranchId,
+        ];
+
+        return view('orders.create-design', compact('branches', 'designers', 'prefill'));
+    }
+
+    public function searchCustomers(Request $request)
+    {
+        $user = Auth::user();
+        $q = trim((string) $request->query('q', ''));
+        $rawPhone = preg_replace('/[^0-9]/', '', $q);
+
+        $query = Order::query()
+            ->select([
+                'customer_name',
+                DB::raw('MAX(customer_phone) as customer_phone'),
+                DB::raw('MAX(branch_id) as branch_id'),
+                DB::raw('COUNT(*) as orders_count'),
+                DB::raw('MAX(created_at) as last_order_at'),
+            ])
+            ->where('work_status', '!=', 'canceled')
+            ->whereNotNull('customer_name')
+            ->where('customer_name', '!=', '');
+
+        if (!$user->isOwner()) {
+            $query->where('branch_id', $user->branch_id);
+        }
+
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q, $rawPhone) {
+                $sub->where('customer_name', 'like', "%{$q}%")
+                    ->orWhere('customer_phone', 'like', "%{$q}%");
+                if (strlen($rawPhone) >= 3) {
+                    $sub->orWhereRaw("REPLACE(REPLACE(customer_phone, '-', ''), ' ', '') LIKE ?", ["%{$rawPhone}%"]);
+                }
+            });
+        }
+
+        $customers = $query
+            ->groupBy('customer_name')
+            ->orderByDesc('last_order_at')
+            ->limit(8)
+            ->get()
+            ->map(function ($row) {
+                return [
+                    'customer_name' => $row->customer_name,
+                    'customer_phone' => $row->customer_phone ?? '',
+                    'branch_id' => $row->branch_id ? (int) $row->branch_id : null,
+                    'orders_count' => (int) $row->orders_count,
+                ];
+            })
+            ->values();
+
+        return response()->json(['customers' => $customers]);
     }
 
     public function store(Request $request)
@@ -334,7 +399,219 @@ class OrderController extends Controller
             'cashMovements.user',
         ]);
 
-        return view('orders.show', compact('order'));
+        $designersQuery = User::where('role', 'designer');
+        if (!$user->isOwner()) {
+            $designersQuery->where('branch_id', $user->branch_id);
+        }
+        $designers = $designersQuery->orderBy('name')->get();
+
+        return view('orders.show', compact('order', 'designers'));
+    }
+
+    public function update(Request $request, Order $order)
+    {
+        $user = Auth::user();
+        if (!$user->isOwner() && $order->branch_id !== $user->branch_id) {
+            abort(403, 'Akses ke order cabang lain ditolak.');
+        }
+
+        // Locked orders (completed / canceled): Cashier forbidden; Owner may fix customer typo only
+        if ($order->isLocked()) {
+            if (!$user->isOwner()) {
+                abort(403, 'Order yang sudah selesai atau dibatalkan terkunci dan tidak dapat diedit.');
+            }
+
+            $data = $request->validateWithBag('editOrder', [
+                'customer_name' => 'required|string|max:150',
+                'customer_phone' => 'nullable|string|max:30',
+            ], [
+                'customer_name.required' => 'Nama customer wajib diisi.',
+            ]);
+
+            $order->update([
+                'customer_name' => trim($data['customer_name']),
+                'customer_phone' => isset($data['customer_phone']) && trim($data['customer_phone']) !== ''
+                    ? trim($data['customer_phone'])
+                    : null,
+            ]);
+
+            return back()->with('success', "Data customer pada order {$order->order_number} berhasil diperbarui.");
+        }
+
+        // Sanitize Rupiah inputs before validation
+        if ($request->has('design_fee')) {
+            $rawFee = preg_replace('/[^\d]/', '', (string) $request->input('design_fee'));
+            $request->merge(['design_fee' => $rawFee !== '' ? (float) $rawFee : 0]);
+        }
+
+        if ($request->has('items') && is_array($request->input('items'))) {
+            $sanitizedItems = [];
+            foreach ($request->input('items') as $key => $item) {
+                if (isset($item['unit_price'])) {
+                    $rawPrice = preg_replace('/[^\d]/', '', (string) $item['unit_price']);
+                    $item['unit_price'] = $rawPrice !== '' ? (float) $rawPrice : 0;
+                }
+                $sanitizedItems[$key] = $item;
+            }
+            $request->merge(['items' => $sanitizedItems]);
+        }
+
+        $order->load(['designJob', 'items']);
+        $isDesignOrder = $order->order_type === 'design_printing' && $order->designJob !== null;
+
+        $rules = [
+            'customer_name' => 'required|string|max:150',
+            'customer_phone' => 'nullable|string|max:30',
+        ];
+
+        if ($isDesignOrder) {
+            $rules['title'] = 'required|string|max:150';
+            $rules['dimensions'] = 'nullable|string|max:150';
+            $rules['material_notes'] = 'nullable|string|max:255';
+            $rules['brief_notes'] = 'nullable|string|max:2000';
+            $rules['deadline_at'] = 'nullable|date';
+            $rules['designer_id'] = [
+                'nullable',
+                Rule::exists('users', 'id')->where(function ($q) use ($user) {
+                    $q->where('role', 'designer');
+                    if (!$user->isOwner()) {
+                        $q->where('branch_id', $user->branch_id);
+                    }
+                }),
+            ];
+            $rules['design_fee'] = 'nullable|numeric|min:0';
+        }
+
+        if ($order->items->isNotEmpty()) {
+            $rules['items'] = 'required|array|min:1';
+            $rules['items.*.id'] = [
+                'required',
+                'integer',
+                Rule::exists('order_items', 'id')->where('order_id', $order->id),
+            ];
+            $rules['items.*.item_name'] = 'required|string|max:150';
+            $rules['items.*.qty'] = 'required|integer|min:1';
+            $rules['items.*.unit_price'] = 'required|numeric|min:0';
+        }
+
+        $messages = [
+            'customer_name.required' => 'Nama customer wajib diisi.',
+            'title.required' => 'Judul desain / produk wajib diisi.',
+            'items.*.item_name.required' => 'Nama item wajib diisi.',
+            'items.*.qty.min' => 'Qty minimal 1.',
+            'items.*.unit_price.min' => 'Harga satuan tidak boleh negatif.',
+        ];
+
+        $data = $request->validateWithBag('editOrder', $rules, $messages);
+
+        // Compute new totals server-side and enforce financial integrity guard
+        $existingItemsById = $order->items->keyBy('id');
+        $submittedItemsById = collect($data['items'] ?? [])->keyBy(fn ($row) => (int) $row['id']);
+        $firstItemId = $order->items->first()?->id;
+
+        $computedItems = [];
+        $newTotal = 0.0;
+        $mainItemSubtotal = 0.0;
+
+        foreach ($existingItemsById as $itemId => $existingItem) {
+            $submitted = $submittedItemsById->get($itemId);
+            $qty = $submitted ? (int) $submitted['qty'] : (int) $existingItem->qty;
+            $unitPrice = $submitted ? (float) $submitted['unit_price'] : (float) $existingItem->unit_price;
+            $itemName = $submitted ? trim((string) $submitted['item_name']) : $existingItem->item_name;
+
+            // Keep line item #1 name synced with DesignJob title
+            if ($isDesignOrder && $itemId === $firstItemId) {
+                $itemName = trim((string) $data['title']);
+            }
+
+            $subtotal = round($qty * $unitPrice, 2);
+            $computedItems[$itemId] = [
+                'item_name' => $itemName,
+                'qty' => $qty,
+                'unit_price' => $unitPrice,
+                'subtotal' => $subtotal,
+            ];
+
+            if ($itemId === $firstItemId) {
+                $mainItemSubtotal = $subtotal;
+            }
+            $newTotal += $subtotal;
+        }
+
+        $paidAmount = (float) $order->paid_amount;
+
+        if ($order->items->isNotEmpty() && $newTotal < $paidAmount) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'items' => 'Total tagihan baru (Rp ' . number_format($newTotal, 0, ',', '.')
+                        . ') tidak boleh lebih kecil dari uang DP yang sudah masuk (Rp ' . number_format($paidAmount, 0, ',', '.')
+                        . '). Gunakan pembatalan + refund jika perlu mengembalikan dana.',
+                ], 'editOrder');
+        }
+
+        $designFee = $isDesignOrder ? (float) ($data['design_fee'] ?? 0) : 0.0;
+        if ($isDesignOrder && $order->items->isNotEmpty() && $designFee > $mainItemSubtotal) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'design_fee' => 'Biaya jasa desain (Rp ' . number_format($designFee, 0, ',', '.')
+                        . ') tidak boleh melebihi subtotal layanan utama (Rp ' . number_format($mainItemSubtotal, 0, ',', '.') . ').',
+                ], 'editOrder');
+        }
+
+        DB::transaction(function () use ($order, $data, $isDesignOrder, $computedItems, $newTotal, $designFee) {
+            $lockedOrder = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            $lockedOrder->customer_name = trim($data['customer_name']);
+            $lockedOrder->customer_phone = isset($data['customer_phone']) && trim($data['customer_phone']) !== ''
+                ? trim($data['customer_phone'])
+                : null;
+
+            if (!empty($computedItems)) {
+                foreach ($computedItems as $itemId => $attrs) {
+                    $lockedOrder->items()->whereKey($itemId)->update($attrs);
+                }
+
+                $lockedOrder->total_amount = round($newTotal, 2);
+                $paid = (float) $lockedOrder->paid_amount;
+
+                if ($paid >= $lockedOrder->total_amount && $lockedOrder->total_amount > 0) {
+                    $lockedOrder->payment_status = 'paid';
+                } elseif ($paid > 0) {
+                    $lockedOrder->payment_status = 'partial_dp';
+                } else {
+                    $lockedOrder->payment_status = 'unpaid';
+                }
+            }
+
+            $lockedOrder->save();
+
+            if ($isDesignOrder && $lockedOrder->designJob) {
+                $lockedOrder->designJob->update([
+                    'title' => trim($data['title']),
+                    'dimensions' => isset($data['dimensions']) && trim((string) $data['dimensions']) !== ''
+                        ? trim((string) $data['dimensions'])
+                        : null,
+                    'material_notes' => isset($data['material_notes']) && trim((string) $data['material_notes']) !== ''
+                        ? trim((string) $data['material_notes'])
+                        : null,
+                    'brief_notes' => isset($data['brief_notes']) && trim((string) $data['brief_notes']) !== ''
+                        ? trim((string) $data['brief_notes'])
+                        : null,
+                    'deadline_at' => !empty($data['deadline_at']) ? Carbon::parse($data['deadline_at']) : null,
+                    'designer_id' => !empty($data['designer_id']) ? (int) $data['designer_id'] : null,
+                    'design_fee' => $designFee,
+                ]);
+            }
+
+            if (!empty($computedItems)) {
+                $lockedOrder->load('items');
+                $lockedOrder->recalculateTotalCost();
+            }
+        });
+
+        return back()->with('success', "Pesanan {$order->order_number} berhasil diperbarui!");
     }
 
     public function printReceipt(Order $order)
@@ -554,5 +831,156 @@ class OrderController extends Controller
         $order->recalculateTotalCost();
 
         return back()->with('success', "Harga modal (HPP) pesanan {$order->order_number} berhasil diperbarui!");
+    }
+
+    public function printBatchInvoice(Request $request)
+    {
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'order_ids' => 'required|array|min:1|max:50',
+            'order_ids.*' => 'integer|exists:orders,id',
+        ], [
+            'order_ids.required' => 'Pilih minimal 1 order untuk mencetak invoice gabungan.',
+            'order_ids.min' => 'Pilih minimal 1 order untuk mencetak invoice gabungan.',
+        ]);
+
+        $orderIds = array_values(array_unique(array_map('intval', $validated['order_ids'])));
+
+        $orders = Order::with(['branch', 'creator', 'designJob', 'items', 'cashMovements'])
+            ->whereIn('id', $orderIds)
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get();
+
+        if ($orders->isEmpty()) {
+            return redirect()->route('orders.index')->with('error', 'Order tidak ditemukan.');
+        }
+
+        if (!$user->isOwner() && $orders->contains(fn ($o) => $o->branch_id !== $user->branch_id)) {
+            abort(403, 'Akses ke order cabang lain ditolak.');
+        }
+
+        if ($orders->contains(fn ($o) => $o->isCanceled())) {
+            return redirect()->route('orders.index')->with('error', 'Order yang sudah dibatalkan tidak dapat dimasukkan ke invoice gabungan.');
+        }
+
+        $distinctCustomers = $orders
+            ->map(fn ($o) => mb_strtolower(trim((string) $o->customer_name)))
+            ->unique()
+            ->values();
+
+        if ($distinctCustomers->count() > 1) {
+            return redirect()->route('orders.index')->with('error', 'Invoice gabungan hanya dapat dicetak untuk order dari customer yang sama.');
+        }
+
+        if ($orders->count() === 1) {
+            $order = $orders->first();
+            return view('orders.invoice', compact('order'));
+        }
+
+        $primaryOrder = $orders->first();
+        $grandTotal = (float) $orders->sum('total_amount');
+        $totalPaid = (float) $orders->sum('paid_amount');
+        $totalRemaining = max(0.0, $grandTotal - $totalPaid);
+
+        return view('orders.batch-invoice', compact(
+            'orders',
+            'primaryOrder',
+            'grandTotal',
+            'totalPaid',
+            'totalRemaining'
+        ));
+    }
+
+    public function settleBatchPayment(Request $request)
+    {
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'order_ids' => 'required|array|min:1|max:50',
+            'order_ids.*' => 'integer|exists:orders,id',
+            'payment_method' => 'required|in:cash,qris,transfer',
+            'notes' => 'nullable|string|max:255',
+        ], [
+            'order_ids.required' => 'Pilih minimal 1 order untuk dilunasi.',
+            'payment_method.required' => 'Pilih metode pelunasan.',
+        ]);
+
+        $orderIds = array_values(array_unique(array_map('intval', $validated['order_ids'])));
+
+        $result = DB::transaction(function () use ($orderIds, $user, $validated) {
+            $orders = Order::whereIn('id', $orderIds)
+                ->orderBy('created_at')
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            if (!$user->isOwner() && $orders->contains(fn ($o) => $o->branch_id !== $user->branch_id)) {
+                abort(403, 'Akses ke order cabang lain ditolak.');
+            }
+
+            if ($orders->contains(fn ($o) => $o->isCanceled())) {
+                return ['status' => 'error', 'message' => 'Order yang sudah dibatalkan tidak dapat dilunasi.'];
+            }
+
+            $unpaidOrders = $orders->filter(fn ($o) => $o->remaining_amount > 0)->values();
+            if ($unpaidOrders->isEmpty()) {
+                return ['status' => 'info', 'message' => 'Semua order yang dipilih sudah lunas.'];
+            }
+
+            $settledCount = $unpaidOrders->count();
+            $totalSettled = 0.0;
+            $customNote = trim((string) ($validated['notes'] ?? ''));
+
+            foreach ($unpaidOrders as $order) {
+                $remaining = (float) $order->remaining_amount;
+                $order->paid_amount = (float) $order->paid_amount + $remaining;
+                $order->payment_status = 'paid';
+                $order->work_status = 'completed';
+                $order->completed_at = now();
+                $order->save();
+
+                $prefix = $customNote !== '' ? "{$customNote} - " : '';
+                $batchLabel = $settledCount > 1
+                    ? "Pelunasan gabungan ({$settledCount} order) - {$order->order_number}"
+                    : "Pelunasan sisa tagihan order {$order->order_number}";
+
+                CashMovement::create([
+                    'branch_id' => $order->branch_id,
+                    'order_id' => $order->id,
+                    'user_id' => $user->id,
+                    'type' => 'in',
+                    'amount' => $remaining,
+                    'payment_method' => $validated['payment_method'],
+                    'category' => 'order_settlement',
+                    'notes' => $prefix . $batchLabel,
+                ]);
+
+                $totalSettled += $remaining;
+            }
+
+            return [
+                'status' => 'success',
+                'settled_count' => $settledCount,
+                'total_settled' => $totalSettled,
+            ];
+        });
+
+        if ($result['status'] !== 'success') {
+            return back()->with($result['status'], $result['message']);
+        }
+
+        $methodLabel = match ($validated['payment_method']) {
+            'cash' => 'Tunai (Kas Laci)',
+            'qris' => 'QRIS',
+            'transfer' => 'Transfer Bank',
+            default => strtoupper($validated['payment_method']),
+        };
+
+        return back()->with(
+            'success',
+            "Pelunasan gabungan {$result['settled_count']} order sebesar Rp " . number_format($result['total_settled'], 0, ',', '.') . " via {$methodLabel} berhasil dicatat!"
+        );
     }
 }

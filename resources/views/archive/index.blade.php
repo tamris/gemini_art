@@ -1,28 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Pusat Arsip Desain Terpusat')
+@section('title', 'Arsip Desain Cloud')
 
 @section('content')
 <div class="space-y-6">
 
     <!-- Header Section -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-[1.5px] border-slate-800 dark:border-slate-800">
-        <div>
-            <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                @if(Auth::user()->isOwner())
-                    Pusat Arsip Desain Terpusat
-                @else
-                    Arsip Desain &bull; {{ Auth::user()->branch?->clean_name }}
-                @endif
-            </h1>
-            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">
-                @if(Auth::user()->isOwner())
-                    Katalog berkas cetak siap produksi dan riwayat proofing lintas cabang.
-                @else
-                    Katalog berkas cetak siap produksi dan riwayat proofing Cabang {{ Auth::user()->branch?->clean_name }}.
-                @endif
-            </p>
-        </div>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            @if(Auth::user()->isOwner())
+                Arsip Desain Cloud
+            @else
+                Arsip Desain &bull; {{ Auth::user()->branch?->clean_name }}
+            @endif
+        </h1>
 
         @php
             if ($totalBytes >= 1073741824) {
@@ -34,16 +25,16 @@
             }
         @endphp
 
-        <!-- Storage Stat Capsule (Compact & Space-Efficient) -->
+        <!-- Storage Stat Capsule -->
         <div class="inline-flex items-center divide-x-[1.5px] divide-slate-800 dark:divide-slate-700 bg-white dark:bg-[#0c1222] border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000] text-xs self-start sm:self-auto overflow-hidden shrink-0">
             <div class="flex items-center gap-2 px-3.5 py-2 bg-white dark:bg-[#0c1222]">
                 <x-icon name="file" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Total File:</span>
+                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">File:</span>
                 <span class="font-black text-slate-900 dark:text-white font-mono">{{ $totalCount }}</span>
             </div>
             <div class="flex items-center gap-2 px-3.5 py-2 bg-amber-100/70 dark:bg-amber-950/40">
                 <x-icon name="hard-drive" class="w-3.5 h-3.5 text-amber-800 dark:text-amber-400" />
-                <span class="text-[11px] font-bold text-amber-900 dark:text-amber-400">Storage Terpakai:</span>
+                <span class="text-[11px] font-bold text-amber-900 dark:text-amber-400">Storage:</span>
                 <span class="font-black text-amber-950 dark:text-white font-mono">{{ $fmtTotal }}</span>
             </div>
         </div>
@@ -51,7 +42,7 @@
 
     <!-- Filter Card (Instant Auto-Filter) -->
     <div class="neo-box p-4 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] relative overflow-visible z-20">
-        <form method="GET" action="{{ route('archive.index') }}" data-auto-submit class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <form method="GET" action="{{ route('archive.index') }}" data-auto-submit class="grid grid-cols-1 sm:grid-cols-2 {{ Auth::user()->isOwner() ? 'lg:grid-cols-5' : 'lg:grid-cols-4' }} gap-3 items-end">
             
             <div class="lg:col-span-2">
                 <label class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">Cari File / Order</label>
@@ -62,7 +53,7 @@
                     <input type="text" 
                            name="search" 
                            value="{{ request('search') }}" 
-                           placeholder="Nama file, No. Order (ORD-...), Customer..."
+                           placeholder="Nama file, No. Order, Customer..."
                            autocomplete="off"
                            class="w-full h-full pr-2 text-xs font-bold text-slate-800 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none bg-transparent">
                     <button type="button" 
@@ -135,109 +126,72 @@
                     </span>
                 </div>
 
-                <!-- File Name with Document Icon -->
-                <div class="flex items-start gap-2 mb-3">
-                    <div class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 flex items-center justify-center shrink-0 mt-0.5">
-                        <x-icon name="file" class="w-4 h-4 text-slate-600 dark:text-slate-300" />
-                    </div>
-                    <h3 class="font-mono font-bold text-xs text-slate-900 dark:text-white break-words line-clamp-2 leading-relaxed" title="{{ $asset->file_name }}">
-                        {{ $asset->file_name }}
-                    </h3>
-                </div>
+                <!-- File Name -->
+                <h3 class="font-mono font-bold text-xs text-slate-900 dark:text-white break-all line-clamp-2 leading-relaxed mb-3" title="{{ $asset->file_name }}">
+                    {{ $asset->file_name }}
+                </h3>
 
-                <!-- Metadata Card -->
+                <!-- Compact Metadata -->
                 <div class="p-3 bg-slate-50/80 dark:bg-slate-900/90 border-[1.5px] border-slate-200 dark:border-slate-800 rounded-xl text-xs space-y-1.5 mb-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-slate-500 dark:text-slate-400 font-medium">No. Order:</span>
-                        <a href="{{ route('orders.show', $asset->designJob->order_id ?? 0) }}" class="font-mono font-black text-blue-700 dark:text-sky-400 underline hover:text-blue-900 dark:hover:text-amber-400">
+                    <div class="flex items-center justify-between gap-2">
+                        <a href="{{ route('orders.show', $asset->designJob->order_id ?? 0) }}" class="font-mono font-black text-blue-700 dark:text-sky-400 underline hover:text-blue-900 dark:hover:text-amber-400 truncate">
                             {{ $asset->designJob->order->order_number ?? '-' }}
                         </a>
+                        @if(Auth::user()->isOwner() && $asset->designJob?->order?->branch)
+                        <span class="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-[10px] font-black text-slate-700 dark:text-slate-300 shrink-0">
+                            {{ $asset->designJob->order->branch->clean_name }}
+                        </span>
+                        @endif
                     </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-slate-500 dark:text-slate-400 font-medium">Customer:</span>
-                        <span class="font-bold text-slate-900 dark:text-white truncate max-w-[160px]">{{ $asset->designJob->order->customer_name ?? '-' }}</span>
+                    <div class="font-bold text-slate-900 dark:text-white truncate">
+                        {{ $asset->designJob->order->customer_name ?? '-' }}
                     </div>
-                    @if(Auth::user()->isOwner())
-                    <div class="flex items-center justify-between">
-                        <span class="text-slate-500 dark:text-slate-400 font-medium">Cabang:</span>
-                        <span class="font-semibold text-slate-700 dark:text-slate-300 truncate max-w-[160px]">{{ $asset->designJob->order->branch->name ?? '-' }}</span>
-                    </div>
-                    @endif
-                    <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-200/70 dark:border-slate-800 text-slate-500 dark:text-slate-400">
-                        <span>Diunggah:</span>
-                        <span class="font-medium">{{ $asset->uploader->name ?? '-' }} &bull; {{ $asset->created_at->format('d M') }}</span>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium pt-1 border-t border-slate-200/70 dark:border-slate-800">
+                        {{ $asset->uploader->name ?? '-' }} &bull; {{ $asset->created_at->format('d M Y, H:i') }}
                     </div>
                 </div>
 
             </div>
 
-            <!-- Action Buttons: Clean 2-Tier Structure -->
-            <div class="pt-3 border-t-[1.5px] border-slate-200 dark:border-slate-800 space-y-2">
-                <!-- Primary Action Row -->
-                <div class="flex items-center gap-2">
-                    @if($asset->file_type === 'final_print')
+            <!-- Single-Row Compact Action Bar -->
+            <div class="pt-3 border-t-[1.5px] border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <a href="{{ route('archive.download', $asset->id) }}" 
+                   title="Download File" 
+                   class="flex-1 inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-emerald-300 hover:bg-emerald-400 text-slate-950 text-xs font-black shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                    <x-icon name="download" class="w-3.5 h-3.5" />
+                    <span>Download</span>
+                </a>
+
+                <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button" 
-                            onclick="openVendorDispatchModal({
-                                assetId: {{ $asset->id }},
+                            onclick="openFilePreview('{{ route('archive.preview', $asset->id) }}', '{{ addslashes($asset->file_name) }}', '{{ $asset->formatted_size }}', '{{ $asset->file_type_badge }}', '{{ str_ends_with(strtolower($asset->file_name), '.pdf') ? 'pdf' : ($asset->is_image ? 'image' : 'other') }}', '{{ route('archive.download', $asset->id) }}')"
+                            title="Pratinjau File"
+                            aria-label="Pratinjau"
+                            class="w-8 h-8 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-sky-200 hover:bg-sky-300 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 text-slate-900 dark:text-sky-300 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none flex items-center justify-center cursor-pointer transition-all">
+                        <x-icon name="eye" class="w-3.5 h-3.5" />
+                    </button>
+
+                    @if($asset->designJob?->order && !$asset->designJob->order->isLocked())
+                    @php
+                        $archiveOrder = $asset->designJob->order;
+                        $archiveFinalCount = $asset->designJob->assets->where('file_type', 'final_print')->count();
+                        $archiveWillRevert = $asset->file_type === 'final_print'
+                            && $archiveOrder->work_status === 'ready_to_print'
+                            && $archiveFinalCount <= 1;
+                    @endphp
+                    <button type="button"
+                            onclick="openDeleteAssetModal({
+                                action: '{{ route('archive.destroy', $asset->id) }}',
                                 fileName: '{{ addslashes($asset->file_name) }}',
-                                orderNumber: '{{ addslashes($asset->designJob->order->order_number ?? '') }}',
-                                jobTitle: '{{ addslashes($asset->designJob->title ?? $asset->designJob->order->customer_name ?? '') }}',
-                                dimensions: '{{ addslashes($asset->designJob->clean_dimensions ?? '') }}',
-                                materialNotes: '{{ addslashes($asset->designJob->material_notes ?? '') }}',
-                                briefNotes: '{{ addslashes($asset->designJob->brief_notes ?? '') }}',
-                                shareUrl: '{{ $asset->share_url }}'
+                                fileSize: '{{ $asset->formatted_size }}',
+                                willRevertStatus: {{ $archiveWillRevert ? 'true' : 'false' }}
                             })"
-                            title="Kirim ke Rekanan Percetakan"
-                            class="flex-1 neo-btn bg-amber-200 hover:bg-amber-300 text-slate-900 dark:text-slate-950 text-xs py-1.5 px-2.5 font-black shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] dark:border-slate-700 flex items-center justify-center gap-1.5 cursor-pointer">
-                        <x-icon name="send" class="w-3.5 h-3.5 text-slate-800 dark:text-slate-950" />
-                        <span>Kirim Percetakan</span>
+                            title="Hapus Berkas"
+                            aria-label="Hapus"
+                            class="w-8 h-8 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-rose-200 hover:bg-rose-300 dark:bg-rose-500/20 dark:hover:bg-rose-500/30 text-rose-900 dark:text-rose-300 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none flex items-center justify-center cursor-pointer transition-all">
+                        <x-icon name="trash2" class="w-3.5 h-3.5" />
                     </button>
                     @endif
-
-                    <a href="{{ route('archive.download', $asset->id) }}" 
-                       title="Download File" 
-                       class="{{ $asset->file_type === 'final_print' ? 'flex-1' : 'w-full' }} neo-btn bg-emerald-300 hover:bg-emerald-400 text-slate-950 text-xs py-1.5 px-2.5 font-black shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] dark:border-slate-700 flex items-center justify-center gap-1.5">
-                        <x-icon name="download" class="w-3.5 h-3.5" />
-                        <span>Download</span>
-                    </a>
-                </div>
-
-                <!-- Secondary Action Links -->
-                <div class="flex items-center justify-between gap-2 px-1 pt-0.5 text-xs">
-                    <div class="flex items-center gap-3">
-                        <button type="button" 
-                                onclick="openFilePreview('{{ route('archive.preview', $asset->id) }}', '{{ addslashes($asset->file_name) }}', '{{ $asset->formatted_size }}', '{{ $asset->file_type_badge }}', '{{ str_ends_with(strtolower($asset->file_name), '.pdf') ? 'pdf' : ($asset->is_image ? 'image' : 'other') }}', '{{ route('archive.download', $asset->id) }}')"
-                                class="text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white font-bold flex items-center gap-1 cursor-pointer transition-colors">
-                            <x-icon name="eye" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                            <span>Pratinjau</span>
-                        </button>
-
-                        @if($asset->designJob?->order && !$asset->designJob->order->isLocked())
-                        @php
-                            $archiveOrder = $asset->designJob->order;
-                            $archiveFinalCount = $asset->designJob->assets->where('file_type', 'final_print')->count();
-                            $archiveWillRevert = $asset->file_type === 'final_print'
-                                && $archiveOrder->work_status === 'ready_to_print'
-                                && $archiveFinalCount <= 1;
-                        @endphp
-                        <button type="button"
-                                onclick="openDeleteAssetModal({
-                                    action: '{{ route('archive.destroy', $asset->id) }}',
-                                    fileName: '{{ addslashes($asset->file_name) }}',
-                                    fileSize: '{{ $asset->formatted_size }}',
-                                    willRevertStatus: {{ $archiveWillRevert ? 'true' : 'false' }}
-                                })"
-                                class="text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 font-bold flex items-center gap-1 cursor-pointer transition-colors">
-                            <x-icon name="trash2" class="w-3.5 h-3.5" />
-                            <span>Hapus</span>
-                        </button>
-                        @endif
-                    </div>
-
-                    <a href="{{ route('orders.show', $asset->designJob->order_id ?? 0) }}" 
-                       class="text-blue-600 dark:text-sky-400 hover:text-blue-800 dark:hover:text-sky-300 font-bold flex items-center gap-1 hover:underline transition-colors shrink-0">
-                        <span>Buka Tiket &rarr;</span>
-                    </a>
                 </div>
             </div>
         </div>

@@ -6,39 +6,29 @@
 <div class="space-y-6">
 
     <!-- Header Section -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-black dark:border-slate-800">
-        <div>
-            <div class="flex items-center gap-2 mb-1">
-                <span class="w-3 h-3 rounded-full bg-indigo-500"></span>
-                <span class="text-xs font-black uppercase tracking-wider text-indigo-900 dark:text-indigo-400">
-                    Manajemen Akun & Akses Staf Multi-Cabang
-                </span>
-            </div>
-            <h1 class="text-2xl font-black text-black dark:text-white">Kelola Tim & Staf Percetakan</h1>
-        </div>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h1 class="text-2xl font-black text-black dark:text-white">Kelola Tim & Staf Percetakan</h1>
 
-        <div class="flex flex-wrap items-center gap-3">
-            <button type="button" 
-                    onclick="document.getElementById('add-user-modal').showModal()"
-                    class="neo-btn bg-amber-300 hover:bg-amber-400 dark:bg-amber-400 dark:hover:bg-amber-300 text-xs py-2 px-4 font-black text-black dark:text-slate-950 flex items-center gap-1.5 cursor-pointer shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000] dark:border-slate-700">
-                <x-icon name="user-plus" class="w-4 h-4" />
-                <span>+ Tambah Staf Baru</span>
-            </button>
-        </div>
+        <button type="button" 
+                onclick="document.getElementById('add-user-modal').showModal()"
+                class="neo-btn bg-amber-300 hover:bg-amber-400 dark:bg-amber-400 dark:hover:bg-amber-300 text-xs py-2 px-4 font-black text-black dark:text-slate-950 flex items-center gap-1.5 cursor-pointer self-start sm:self-auto shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000] dark:border-slate-700">
+            <x-icon name="user-plus" class="w-4 h-4" />
+            <span>Tambah Staf</span>
+        </button>
     </div>
 
     <!-- Quick Stats Cards -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="neo-box p-4 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000]">
-            <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block mb-1">Total Staf Terdaftar</span>
+            <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block mb-1">Total Staf</span>
             <div class="flex items-baseline justify-between">
                 <span class="text-2xl font-black text-black dark:text-white">{{ $totalStaff }}</span>
-                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Orang</span>
+                <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">{{ $totalActive }} aktif</span>
             </div>
         </div>
 
         <div class="neo-box p-4 bg-emerald-50 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000]">
-            <span class="text-[10px] font-black uppercase text-emerald-800 dark:text-emerald-400 block mb-1">Kasir Aktif (POS)</span>
+            <span class="text-[10px] font-black uppercase text-emerald-800 dark:text-emerald-400 block mb-1">Kasir Aktif</span>
             <div class="flex items-baseline justify-between">
                 <span class="text-2xl font-black text-emerald-950 dark:text-white">{{ $totalCashiers }}</span>
                 <span class="text-xs font-bold text-emerald-800 dark:text-emerald-400">Orang</span>
@@ -50,14 +40,6 @@
             <div class="flex items-baseline justify-between">
                 <span class="text-2xl font-black text-blue-950 dark:text-white">{{ $totalDesigners }}</span>
                 <span class="text-xs font-bold text-blue-800 dark:text-sky-400">Orang</span>
-            </div>
-        </div>
-
-        <div class="neo-box p-4 bg-amber-50 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000]">
-            <span class="text-[10px] font-black uppercase text-amber-800 dark:text-amber-400 block mb-1">Total Akun Aktif</span>
-            <div class="flex items-baseline justify-between">
-                <span class="text-2xl font-black text-amber-950 dark:text-white">{{ $totalActive }}</span>
-                <span class="text-xs font-bold text-amber-800 dark:text-amber-400">/ {{ $totalStaff }}</span>
             </div>
         </div>
     </div>
@@ -90,14 +72,14 @@
 
             <!-- Branch filter -->
             <div>
-                <label class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">Cabang Penempatan</label>
+                <label class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">Cabang</label>
                 @php
                     $userBranchOpts = [
                         '' => 'Semua Cabang',
-                        'central' => 'Pusat (Akses Global / Owner)',
+                        'central' => 'Pusat (Semua Cabang)',
                     ];
                     foreach($branches as $b) {
-                        $userBranchOpts[$b->id] = $b->code . ' - ' . $b->name;
+                        $userBranchOpts[$b->id] = $b->code . ' - ' . $b->clean_name;
                     }
                 @endphp
                 <x-neo-select name="branch_id" :options="$userBranchOpts" :value="request('branch_id')" />
@@ -105,15 +87,15 @@
 
             <!-- Role filter -->
             <div>
-                <label class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">Peran / Role</label>
+                <label class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">Role</label>
                 <x-neo-select 
                     name="role" 
                     :value="request('role')"
                     :options="[
                         '' => 'Semua Role',
-                        'cashier' => 'Kasir (POS & Kas)',
-                        'designer' => 'Desainer (Workdesk)',
-                        'owner' => 'Owner (Super Admin)',
+                        'cashier' => 'Kasir',
+                        'designer' => 'Desainer',
+                        'owner' => 'Owner',
                     ]" 
                 />
             </div>
@@ -138,10 +120,10 @@
                 <table class="w-full text-left text-xs">
                     <thead>
                         <tr class="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-black uppercase tracking-wider">
-                            <th class="py-3 px-4">Nama Staf & Kontak</th>
-                            <th class="py-3 px-4">Peran / Role</th>
-                            <th class="py-3 px-4">Cabang Penempatan</th>
-                            <th class="py-3 px-4">Status Akun</th>
+                            <th class="py-3 px-4">Staf</th>
+                            <th class="py-3 px-4">Role</th>
+                            <th class="py-3 px-4">Cabang</th>
+                            <th class="py-3 px-4">Status</th>
                             <th class="py-3 px-4 text-center w-32">Aksi</th>
                         </tr>
                     </thead>
@@ -186,17 +168,17 @@
                             <td class="py-3.5 px-4 whitespace-nowrap">
                                 @if($u->branch)
                                     <div class="flex items-center gap-2">
-                                        <span class="font-mono font-black text-xs px-2 py-0.5 rounded border border-black dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-200 shadow-[1px_1px_0px_0px_#000] dark:shadow-[1px_1px_0px_0px_#000000]">
+                                        <span class="font-mono font-black text-[10px] px-2 py-0.5 rounded border border-black dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-200">
                                             {{ $u->branch->code }}
                                         </span>
                                         <span class="font-bold text-xs text-black dark:text-white">
-                                            {{ $u->branch->name }}
+                                            {{ $u->branch->clean_name }}
                                         </span>
                                     </div>
                                 @else
-                                    <span class="text-xs font-bold text-purple-900 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/40 border border-purple-300 dark:border-purple-800 px-2.5 py-1 rounded-lg inline-flex items-center gap-1">
+                                    <span class="text-xs font-bold text-purple-900 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/40 border border-purple-300 dark:border-purple-800 px-2.5 py-0.5 rounded-lg inline-flex items-center gap-1">
                                         <x-icon name="building-2" class="w-3 h-3" />
-                                        <span>Pusat (Akses Global Seluruh Cabang)</span>
+                                        <span>Pusat (Semua Cabang)</span>
                                     </span>
                                 @endif
                             </td>
@@ -205,13 +187,13 @@
                             <td class="py-3.5 px-4 whitespace-nowrap">
                                 @if($u->is_active)
                                     <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-emerald-800 dark:border-emerald-700 bg-emerald-100 dark:bg-emerald-950/50 text-emerald-950 dark:text-emerald-300 font-black text-[10px]">
-                                        <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+                                        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
                                         <span>Aktif</span>
                                     </span>
                                 @else
                                     <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-slate-500 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-400 font-bold text-[10px]">
                                         <span class="w-2 h-2 rounded-full bg-slate-500"></span>
-                                        <span>Dinonaktifkan</span>
+                                        <span>Nonaktif</span>
                                     </span>
                                 @endif
                             </td>

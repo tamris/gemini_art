@@ -38,16 +38,8 @@
     </div>
 
     <!-- Header Section (Screen Only) -->
-    <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-black dark:border-slate-800">
-        <div>
-            <div class="flex items-center gap-2 mb-1">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                <span class="text-[11px] font-black uppercase tracking-wider text-emerald-900 dark:text-emerald-400">
-                    Financial Analytics & Profit/Loss
-                </span>
-            </div>
-            <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Laporan Keuangan & Laba Rugi</h1>
-        </div>
+    <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Laporan Keuangan & Laba Rugi</h1>
 
         <div class="flex items-center gap-2">
             <button onclick="window.print()" 
@@ -200,26 +192,15 @@
                 </a>
             </div>
 
+            <div class="ml-auto hidden md:flex items-center text-[11px] font-bold text-slate-500 dark:text-slate-400 h-[40px]">
+                <span>{{ $startDate->translatedFormat('d M Y') }} &ndash; {{ $endDate->translatedFormat('d M Y') }}</span>
+            </div>
+
         </form>
     </div>
 
     <!-- Live Filter Results Container (Smooth Seamless Replacement) -->
     <div id="filter-results-container" class="space-y-6">
-
-        <!-- Active Filter Ribbon -->
-        <div class="px-4 py-2.5 rounded-xl border-[1.5px] border-slate-800 dark:border-slate-700 bg-amber-50 dark:bg-amber-950/30 text-xs font-bold text-slate-800 dark:text-amber-300 flex flex-wrap items-center justify-between gap-2 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000]">
-            <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-md border border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-800 font-black text-[10px] uppercase text-slate-900 dark:text-white">
-                    {{ $selectedBranch ? $selectedBranch->code : 'PUSAT' }}
-                </span>
-                <span>Cakupan: <strong>{{ $selectedBranch ? $selectedBranch->name : 'Seluruh Cabang (Konsolidasi)' }}</strong></span>
-                <span class="text-slate-400">&bull;</span>
-                <span>Periode: <strong>{{ $periodLabel }}</strong></span>
-            </div>
-            <div class="text-[11px] text-slate-600 dark:text-slate-400">
-                Rentang Data: {{ $startDate->translatedFormat('d M Y') }} - {{ $endDate->translatedFormat('d M Y') }}
-            </div>
-        </div>
 
         <!-- Executive KPI Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -260,21 +241,25 @@
                 </div>
             </div>
 
-            <!-- Laba Bersih Operasional -->
+            <!-- Laba Bersih -->
             <div class="p-3.5 sm:p-4 bg-cyan-100 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 rounded-2xl shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] print-card flex flex-col justify-between">
                 <div>
-                    <div class="text-[10px] sm:text-xs font-black uppercase text-slate-800 dark:text-cyan-400 mb-1 flex items-center justify-between">
-                        <span class="truncate uppercase">Laba Bersih Operasional</span>
+                    <div class="text-[10px] sm:text-xs font-black uppercase text-slate-800 dark:text-cyan-400 mb-1 flex items-center justify-between gap-2">
+                        <span class="truncate uppercase">Laba Bersih</span>
                         <span class="px-2 py-0.5 rounded-full border border-black dark:border-slate-700 text-[9px] font-black shrink-0 bg-cyan-300 text-cyan-950 dark:bg-cyan-950/60 dark:text-cyan-300 uppercase">
-                            MARGIN: {{ round($profitMargin) }}%
+                            MARGIN {{ round($profitMargin) }}%
                         </span>
                     </div>
                     <div class="text-base sm:text-2xl font-black text-cyan-950 dark:text-white tracking-tight leading-tight">
                         {{ $netOperatingProfit >= 0 ? '+' : '' }} Rp {{ number_format($netOperatingProfit, 0, ',', '.') }}
                     </div>
                 </div>
-                <div class="mt-2 text-[10px] sm:text-xs font-bold text-slate-700 dark:text-slate-400 truncate">
-                    Omset dikurangi HPP modal & operasional
+                <div class="mt-2 text-[10px] sm:text-xs font-bold {{ $incompleteCostOrdersCount > 0 ? 'text-amber-800 dark:text-amber-300' : 'text-slate-700 dark:text-slate-400' }} truncate">
+                    @if($incompleteCostOrdersCount > 0)
+                        Estimasi &bull; {{ $incompleteCostOrdersCount }} order belum isi HPP
+                    @else
+                        Omset dikurangi HPP & operasional
+                    @endif
                 </div>
             </div>
 
@@ -305,39 +290,32 @@
         <div class="lg:col-span-7 neo-box p-4 sm:p-6 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-5 print-card">
             
             <div class="flex items-center justify-between pb-3 border-b-2 border-slate-900 dark:border-slate-800">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-amber-300 flex items-center justify-center font-black text-slate-900">
                         <x-icon name="file-text" class="w-4 h-4" />
                     </div>
-                    <div>
-                        <h2 class="text-base font-black text-slate-900 dark:text-white">Rincian Laba & Rugi (P&L)</h2>
-                        <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Kompilasi penerimaan dan pengeluaran operasional</p>
-                    </div>
+                    <h2 class="text-base font-black text-slate-900 dark:text-white">Rincian Laba & Rugi (P&L)</h2>
                 </div>
-                <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-lg border border-slate-800 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-200">
-                    Akuntansi Kas
-                </span>
             </div>
 
             <!-- Revenue Section -->
             <div class="space-y-2 text-xs">
-                <div class="font-black text-emerald-800 dark:text-emerald-400 uppercase text-[11px] tracking-wider flex items-center justify-between">
-                    <span>1. PENDAPATAN OPERASIONAL</span>
-                    <span>NOMINAL</span>
+                <div class="font-black text-emerald-800 dark:text-emerald-400 uppercase text-[11px] tracking-wider">
+                    1. Pendapatan Operasional
                 </div>
 
                 <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 space-y-2">
                     <div class="flex justify-between items-center text-slate-700 dark:text-slate-300">
                         <span class="font-bold flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            Omset Order Desain & Cetak (DP & Pelunasan)
+                            Omset Order Desain & Cetak
                         </span>
                         <span class="font-black text-slate-900 dark:text-white">Rp {{ number_format($orderRevenue, 0, ',', '.') }}</span>
                     </div>
                     <div class="flex justify-between items-center text-slate-700 dark:text-slate-300">
                         <span class="font-bold flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
-                            Omset Kasir Ritel POS (ATK, Fotokopi, Merchandise)
+                            Omset Kasir Ritel POS
                         </span>
                         <span class="font-black text-slate-900 dark:text-white">Rp {{ number_format($retailPosRevenue, 0, ',', '.') }}</span>
                     </div>
@@ -350,53 +328,56 @@
                 </div>
 
                 <div class="flex justify-between items-center px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 font-black text-emerald-950 dark:text-emerald-300">
-                    <span>TOTAL OMSET / PENDAPATAN</span>
+                    <span>TOTAL OMSET</span>
                     <span class="text-sm">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</span>
                 </div>
             </div>
 
             <!-- Cost of Goods Sold (COGS / HPP) Section -->
             <div class="space-y-2 text-xs pt-2">
-                <div class="font-black text-amber-800 dark:text-amber-400 uppercase text-[11px] tracking-wider flex items-center justify-between">
-                    <span>2. BIAYA POKOK PENJUALAN (HPP / MODAL VENDOR)</span>
-                    <span>NOMINAL</span>
+                <div class="font-black text-amber-800 dark:text-amber-400 uppercase text-[11px] tracking-wider">
+                    2. Biaya Pokok Penjualan (HPP / Modal)
                 </div>
 
                 <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 space-y-2">
                     <div class="flex justify-between items-center text-slate-700 dark:text-slate-300">
                         <span class="font-bold flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                            Total Biaya Modal Vendor / Bahan Cetak
+                            Modal Vendor & Bahan Cetak
                         </span>
                         <span class="font-black text-amber-700 dark:text-amber-400">Rp {{ number_format($totalCogs, 0, ',', '.') }}</span>
                     </div>
                     @if($incompleteCostOrdersCount > 0)
-                    <div class="p-2 rounded-lg bg-amber-100/70 dark:bg-amber-950/40 border border-amber-300/80 dark:border-amber-700 text-[11px] text-amber-900 dark:text-amber-300 font-semibold flex items-center gap-1.5">
-                        <x-icon name="alert-triangle" class="w-3.5 h-3.5 shrink-0 text-amber-700 dark:text-amber-400" />
-                        <span>Terdapat <strong>{{ $incompleteCostOrdersCount }} pesanan</strong> yang modalnya belum diinput. Lengkapi di detail order agar laba kotor 100% presisi.</span>
+                    <div class="p-2 rounded-lg bg-amber-100/70 dark:bg-amber-950/40 border border-amber-300/80 dark:border-amber-700 text-[11px] text-amber-900 dark:text-amber-300 font-semibold flex flex-wrap items-center justify-between gap-2">
+                        <span class="flex items-center gap-1.5">
+                            <x-icon name="alert-triangle" class="w-3.5 h-3.5 shrink-0 text-amber-700 dark:text-amber-400" />
+                            <span><strong>{{ $incompleteCostOrdersCount }} pesanan</strong> di periode ini belum diisi HPP/modalnya.</span>
+                        </span>
+                        <a href="{{ route('orders.index', ['cost_status' => 'missing']) }}" class="font-black underline text-amber-950 dark:text-amber-200 hover:text-amber-700 shrink-0">
+                            Lengkapi HPP &rarr;
+                        </a>
                     </div>
                     @endif
                 </div>
 
                 <!-- Subtotal Laba Kotor (Gross Profit) -->
                 <div class="flex justify-between items-center px-3 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-300 dark:border-teal-700 font-black text-teal-950 dark:text-teal-300">
-                    <span>LABA KOTOR (GROSS PROFIT - {{ $grossProfitMargin }}%)</span>
+                    <span>LABA KOTOR ({{ $grossProfitMargin }}%)</span>
                     <span class="text-sm">Rp {{ number_format($grossProfit, 0, ',', '.') }}</span>
                 </div>
             </div>
 
             <!-- Expense Section -->
             <div class="space-y-2 text-xs pt-2">
-                <div class="font-black text-rose-800 dark:text-rose-400 uppercase text-[11px] tracking-wider flex items-center justify-between">
-                    <span>3. BEBAN & PENGELUARAN OPERASIONAL</span>
-                    <span>NOMINAL</span>
+                <div class="font-black text-rose-800 dark:text-rose-400 uppercase text-[11px] tracking-wider">
+                    3. Beban Operasional
                 </div>
 
                 <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 space-y-2">
                     <div class="flex justify-between items-center text-slate-700 dark:text-slate-300">
                         <span class="font-bold flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                            Biaya Operasional Toko (Petty Cash, Listrik, Bahan)
+                            Operasional Toko (Petty Cash, Listrik, Bahan)
                         </span>
                         <span class="font-black text-rose-700 dark:text-rose-400">Rp {{ number_format($operationalExpense, 0, ',', '.') }}</span>
                     </div>
@@ -404,7 +385,7 @@
                     <div class="flex justify-between items-center text-slate-700 dark:text-slate-300">
                         <span class="font-bold flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                            Pengembalian Dana Pelanggan (Refund DP Order)
+                            Refund DP Order
                         </span>
                         <span class="font-black text-rose-700 dark:text-rose-400">Rp {{ number_format($refundExpense, 0, ',', '.') }}</span>
                     </div>
@@ -427,9 +408,9 @@
             <div class="pt-2 border-t-2 border-slate-900 dark:border-slate-800">
                 <div class="p-4 rounded-xl border-2 border-black dark:border-slate-700 {{ $netRealProfit >= 0 ? 'bg-cyan-100 dark:bg-cyan-950/40' : 'bg-rose-100 dark:bg-rose-950/40' }} shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] flex justify-between items-center">
                     <div>
-                        <span class="text-[10px] font-black uppercase tracking-wider block text-slate-700 dark:text-slate-300">HASIL OPERASIONAL BERSIH (LABA KOTOR &minus; BEBAN)</span>
+                        <span class="text-[10px] font-black uppercase tracking-wider block text-slate-700 dark:text-slate-300">LABA KOTOR &minus; BEBAN OPERASIONAL</span>
                         <span class="text-sm font-black text-slate-900 dark:text-white">
-                            {{ $netRealProfit >= 0 ? 'SURPLUS / LABA BERSIH RIIL' : 'DEFISIT / RUGI OPERASIONAL' }}
+                            {{ $netRealProfit >= 0 ? 'LABA BERSIH RIIL' : 'RUGI OPERASIONAL' }}
                         </span>
                     </div>
                     <div class="text-xl font-black {{ $netRealProfit >= 0 ? 'text-emerald-950 dark:text-emerald-400' : 'text-rose-950 dark:text-rose-400' }}">
@@ -446,21 +427,18 @@
             <!-- Saluran Pembayaran Card -->
             <div class="neo-box p-4 sm:p-6 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-4 print-card">
                 <div class="flex items-center justify-between pb-3 border-b-2 border-slate-900 dark:border-slate-800">
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2.5">
                         <div class="w-8 h-8 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-sky-300 flex items-center justify-center font-black text-slate-900">
                             <x-icon name="credit-card" class="w-4 h-4" />
                         </div>
-                        <div>
-                            <h2 class="text-base font-black text-slate-900 dark:text-white">Saluran Pembayaran</h2>
-                            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Pemisahan fisik laci vs uang bank digital</p>
-                        </div>
+                        <h2 class="text-base font-black text-slate-900 dark:text-white">Saluran Pembayaran</h2>
                     </div>
                 </div>
 
                 <div class="space-y-3 text-xs">
                     @foreach($paymentSplit as $key => $split)
                     <div class="p-3 rounded-xl border-[1.5px] border-slate-800 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 space-y-2">
-                        <div class="flex justify-between items-center font-bold">
+                        <div class="flex justify-between items-center font-bold gap-2">
                             <span class="text-slate-800 dark:text-slate-200 flex items-center gap-2">
                                 @if($key === 'cash')
                                     <x-icon name="coins" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
@@ -471,9 +449,14 @@
                                 @endif
                                 <span>{{ $split['label'] }}</span>
                             </span>
-                            <span class="font-black text-slate-950 dark:text-white">
-                                Rp {{ number_format($split['amount'], 0, ',', '.') }}
-                            </span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="font-black text-slate-950 dark:text-white">
+                                    Rp {{ number_format($split['amount'], 0, ',', '.') }}
+                                </span>
+                                <span class="text-[10px] font-black text-slate-500 dark:text-slate-400">
+                                    {{ $split['percentage'] }}%
+                                </span>
+                            </div>
                         </div>
 
                         <!-- Progress Bar Percentage -->
@@ -481,17 +464,8 @@
                             <div class="h-full {{ $key === 'cash' ? 'bg-amber-400' : ($key === 'qris' ? 'bg-cyan-500' : 'bg-purple-500') }}" 
                                  style="width: {{ $split['percentage'] }}%"></div>
                         </div>
-
-                        <div class="text-[10px] text-slate-500 dark:text-slate-400 font-bold flex justify-between">
-                            <span>Porsi terhadap total kas masuk</span>
-                            <span>{{ $split['percentage'] }}%</span>
-                        </div>
                     </div>
                     @endforeach
-                </div>
-
-                <div class="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-xl border border-amber-300 dark:border-amber-700 text-[11px] font-semibold text-amber-900 dark:text-amber-300 leading-relaxed">
-                    💡 <strong>Tips Audit:</strong> Pastikan nominal kas <em>Tunai</em> cocok dengan uang di laci fisik kasir cabang sebelum tutup buku.
                 </div>
             </div>
 
@@ -503,18 +477,12 @@
     @if(!$branchId && count($branchComparison) > 0)
     <div class="neo-box p-4 sm:p-6 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-4 print-card">
         <div class="flex items-center justify-between pb-3 border-b-2 border-slate-900 dark:border-slate-800">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-purple-300 flex items-center justify-center font-black text-slate-900">
                     <x-icon name="building-2" class="w-4 h-4" />
                 </div>
-                <div>
-                    <h2 class="text-base font-black text-slate-900 dark:text-white">Performa Finansial Antar Cabang</h2>
-                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Perbandingan omset, efisiensi beban, laba, dan kas laci</p>
-                </div>
+                <h2 class="text-base font-black text-slate-900 dark:text-white">Performa Finansial Antar Cabang</h2>
             </div>
-            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-lg border border-slate-800 dark:border-slate-700 bg-purple-100 dark:bg-purple-950/50 text-purple-900 dark:text-purple-300">
-                Multi-Branch Leaderboard
-            </span>
         </div>
 
         <div class="overflow-x-auto">
@@ -522,9 +490,9 @@
                 <thead>
                     <tr class="bg-slate-100 dark:bg-slate-900 border-b-2 border-slate-900 dark:border-slate-800 font-black text-slate-800 dark:text-slate-200 uppercase text-[11px]">
                         <th class="py-3 px-4">Cabang</th>
-                        <th class="py-3 px-4 text-right">Kas Masuk (Omset)</th>
-                        <th class="py-3 px-4 text-right">Beban Operasional</th>
-                        <th class="py-3 px-4 text-right">Laba Bersih Cabang</th>
+                        <th class="py-3 px-4 text-right">Omset</th>
+                        <th class="py-3 px-4 text-right">Beban</th>
+                        <th class="py-3 px-4 text-right">Laba Bersih</th>
                         <th class="py-3 px-4 text-right">Saldo Kas Laci</th>
                         <th class="py-3 px-4 text-right">Piutang Aktif</th>
                     </tr>
@@ -537,9 +505,8 @@
                                 <span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 border border-slate-400 dark:border-slate-700 font-mono text-[10px] text-slate-900 dark:text-slate-200">
                                     {{ $comp['branch']->code }}
                                 </span>
-                                <span>{{ $comp['branch']->name }}</span>
+                                <span>{{ $comp['branch']->clean_name }}</span>
                             </div>
-                            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{{ $comp['branch']->address }}</div>
                         </td>
                         <td class="py-3.5 px-4 text-right font-black text-emerald-800 dark:text-emerald-400">
                             Rp {{ number_format($comp['revenue'], 0, ',', '.') }}
@@ -567,14 +534,11 @@
     <!-- Top Outstanding Receivables (Daftar Piutang yang Perlu Ditagih) -->
     <div class="neo-box p-4 sm:p-6 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-4 print-card">
         <div class="flex items-center justify-between pb-3 border-b-2 border-slate-900 dark:border-slate-800">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-amber-300 flex items-center justify-center font-black text-slate-900">
                     <x-icon name="alert-circle" class="w-4 h-4" />
                 </div>
-                <div>
-                    <h2 class="text-base font-black text-slate-900 dark:text-white">Tagihan & Piutang Pelanggan Belum Lunas</h2>
-                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Daftar order aktif yang masih memiliki sisa pembayaran</p>
-                </div>
+                <h2 class="text-base font-black text-slate-900 dark:text-white">Tagihan & Piutang Belum Lunas</h2>
             </div>
             <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full border border-slate-900 dark:border-slate-700 bg-amber-100 dark:bg-amber-950/50 text-amber-950 dark:text-amber-300">
                 Total Piutang: Rp {{ number_format($totalReceivables, 0, ',', '.') }}

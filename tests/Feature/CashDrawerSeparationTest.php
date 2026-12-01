@@ -125,7 +125,7 @@ class CashDrawerSeparationTest extends TestCase
         $cashPage->assertViewHas('nonCashBalance', 650000.0);
         $cashPage->assertViewHas('totalIn', 750000.0);
         $cashPage->assertViewHas('totalOut', 0.0);
-        $cashPage->assertSee('Saldo Non-Tunai (Bank/QRIS)');
+        $cashPage->assertSee('Saldo Non-Tunai');
 
         // Verify Cashier dashboard: Fisik Laci = 100k, Omset Hari Ini = 750k (all channels)
         $cashierDash = $this->actingAs($this->cashierA)->get(route('dashboard'));

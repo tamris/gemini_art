@@ -36,7 +36,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/create-design', [OrderController::class, 'create'])->name('orders.create-design');
     Route::post('/orders/create-design', [OrderController::class, 'store'])->name('orders.store-design');
+    Route::get('/orders/customers/search', [OrderController::class, 'searchCustomers'])->name('orders.customers.search');
+    Route::get('/orders/batch/invoice', [OrderController::class, 'printBatchInvoice'])->name('orders.batch.invoice');
+    Route::post('/orders/batch/settle', [OrderController::class, 'settleBatchPayment'])->name('orders.batch.settle');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::put('/orders/{order}', [OrderController::class, 'update'])->name('orders.update');
     Route::get('/orders/{order}/receipt', [OrderController::class, 'printReceipt'])->name('orders.receipt');
     Route::get('/orders/{order}/invoice', [OrderController::class, 'printInvoice'])->name('orders.invoice');
     Route::post('/orders/{order}/settle', [OrderController::class, 'settlePayment'])->name('orders.settle');

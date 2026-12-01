@@ -27,6 +27,12 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
+            <a href="{{ route('orders.create-design', ['customer_name' => $order->customer_name, 'customer_phone' => $order->customer_phone, 'branch_id' => $order->branch_id]) }}"
+               title="Buat order desain baru untuk customer yang sama"
+               class="neo-btn bg-sky-300 hover:bg-sky-400 dark:text-slate-950 text-xs py-2 px-3.5 text-slate-900 flex items-center gap-1.5 font-black shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000]">
+                <x-icon name="plus" class="w-4 h-4 stroke-[2.5]" />
+                <span>Order Lagi</span>
+            </a>
             <a href="{{ route('orders.receipt', $order->id) }}" target="_blank" class="neo-btn bg-amber-300 hover:bg-amber-400 dark:text-slate-950 text-xs py-2 px-3.5 text-slate-900 flex items-center gap-1.5 font-black shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000]">
                 <x-icon name="printer" class="w-4 h-4" />
                 <span>Cetak Struk</span>
@@ -46,16 +52,27 @@
             
             <!-- Customer & Job Details Card -->
             <div class="neo-box p-6 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-4">
-                <div class="flex items-center justify-between pb-3 border-b-[1.5px] border-slate-800 dark:border-slate-800">
+                <div class="flex items-center justify-between gap-2 flex-wrap pb-3 border-b-[1.5px] border-slate-800 dark:border-slate-800">
                     <h2 class="font-black text-base text-slate-900 dark:text-white flex items-center gap-2.5">
                         <div class="w-7 h-7 bg-sky-200 border-[1.5px] border-slate-800 rounded-lg flex items-center justify-center text-slate-900 shadow-[1px_1px_0px_0px_#0f172a]">
                             <x-icon name="file-text" class="w-4 h-4" />
                         </div>
                         <span>Rincian Pesanan</span>
                     </h2>
-                    <span class="text-xs font-bold uppercase px-2 py-0.5 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-200 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#000000]">
-                        {{ $order->order_type === 'design_printing' ? 'Desain Kustom & Cetak' : 'Kasir POS Ritel' }}
-                    </span>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="inline-flex items-center h-7 px-2.5 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-[11px] font-black uppercase tracking-wide">
+                            {{ $order->order_type === 'design_printing' ? 'Desain Kustom & Cetak' : 'Kasir POS Ritel' }}
+                        </span>
+                        @if(!$order->isLocked() || Auth::user()->isOwner())
+                        <button type="button"
+                                onclick="openEditOrderModal()"
+                                title="{{ $order->isLocked() ? 'Koreksi typo data customer (Khusus Owner)' : 'Edit data customer, spesifikasi, qty, dan harga tagihan' }}"
+                                class="inline-flex items-center gap-1.5 h-7 px-3 rounded-lg border-[1.5px] border-slate-800 dark:border-amber-400/60 bg-amber-200 hover:bg-amber-300 dark:bg-amber-400/15 dark:hover:bg-amber-400/25 text-slate-900 dark:text-amber-300 text-[11px] font-black cursor-pointer shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                            <x-icon name="pencil" class="w-3.5 h-3.5" />
+                            <span>{{ $order->isLocked() ? 'Edit Customer' : 'Edit Pesanan' }}</span>
+                        </button>
+                        @endif
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -65,6 +82,11 @@
                         @if($order->customer_phone)
                             <div class="font-bold text-slate-600 dark:text-slate-300 mt-1">WA: {{ $order->customer_phone }}</div>
                         @endif
+                        <a href="{{ route('orders.index', ['search' => $order->customer_name]) }}"
+                           class="inline-flex items-center gap-1 mt-2 text-[11px] font-extrabold text-blue-700 dark:text-sky-400 hover:underline">
+                            <span>Lihat semua order customer ini</span>
+                            <x-icon name="arrow-right" class="w-3 h-3" />
+                        </a>
                     </div>
 
                     <div class="p-3.5 bg-slate-50 dark:bg-slate-900 border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
@@ -763,6 +785,367 @@
     </div>
 </dialog>
 @endif
+
+@if(!$order->isLocked() || Auth::user()->isOwner())
+<!-- Modal Edit Pesanan (Opsi B: Info, Spesifikasi, Qty & Harga dengan Guard Keuangan) -->
+<dialog id="edit-order-modal" closedby="any" class="p-0 bg-transparent max-w-2xl w-full m-auto border-none outline-none overflow-visible">
+    <div class="neo-box p-6 bg-white dark:bg-[#0c1222] w-full mx-auto shadow-[4px_4px_0px_0px_#0f172a] dark:shadow-[4px_4px_0px_0px_#000000] rounded-2xl border-2 border-slate-900 dark:border-slate-700 max-h-[88vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-3 border-b-2 border-black dark:border-slate-800 mb-4">
+            <div>
+                <h3 class="font-black text-base text-black dark:text-white">
+                    {{ $order->isLocked() ? 'Koreksi Data Customer (Owner)' : 'Edit Pesanan ' . $order->order_number }}
+                </h3>
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
+                    @if($order->isLocked())
+                        Order terkunci ({{ $order->status_label }}). Hanya typo Nama Customer & No. WA yang dapat diperbaiki.
+                    @else
+                        Ubah info customer, spesifikasi desain, qty, atau harga tagihan. Riwayat Buku Kas tetap terkunci aman.
+                    @endif
+                </p>
+            </div>
+            <form method="dialog">
+                <button type="submit" class="w-8 h-8 rounded-lg border-2 border-black dark:border-slate-700 bg-rose-200 hover:bg-rose-300 dark:bg-rose-500/20 dark:hover:bg-rose-500/30 dark:text-rose-300 text-black font-black text-base flex items-center justify-center cursor-pointer">
+                    ✕
+                </button>
+            </form>
+        </div>
+
+        @if($errors->editOrder->any())
+        <div class="mb-4 p-3 bg-rose-50 dark:bg-rose-950/40 border-[1.5px] border-rose-600 rounded-xl text-xs text-rose-900 dark:text-rose-200 space-y-1">
+            <div class="font-black flex items-center gap-1.5">
+                <x-icon name="alert-triangle" class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                <span>Perubahan belum dapat disimpan:</span>
+            </div>
+            <ul class="list-disc pl-5 space-y-0.5 font-semibold">
+                @foreach($errors->editOrder->all() as $err)
+                <li>{{ $err }}</li>
+                @endforeach
+            </ul>
+        </div>
+        @endif
+
+        <form method="POST" action="{{ route('orders.update', $order->id) }}" id="edit-order-form" class="space-y-4">
+            @csrf
+            @method('PUT')
+
+            <!-- Blok 1: Data Customer -->
+            <div class="p-4 bg-slate-50 dark:bg-slate-900 border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl space-y-3">
+                <div class="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                    Data Customer
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit_customer_name" class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1">
+                            Nama Customer / Instansi <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text"
+                               id="edit_customer_name"
+                               name="customer_name"
+                               required
+                               maxlength="150"
+                               value="{{ $errors->editOrder->any() ? old('customer_name') : $order->customer_name }}"
+                               class="neo-input text-xs py-2 w-full">
+                    </div>
+                    <div>
+                        <label for="edit_customer_phone" class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1">
+                            No. WhatsApp / Telepon
+                        </label>
+                        <input type="tel"
+                               id="edit_customer_phone"
+                               name="customer_phone"
+                               data-phone-mask
+                               maxlength="30"
+                               placeholder="08xx-xxxx-xxxx"
+                               value="{{ $errors->editOrder->any() ? old('customer_phone') : $order->customer_phone }}"
+                               class="neo-input text-xs py-2 w-full">
+                    </div>
+                </div>
+            </div>
+
+            @if(!$order->isLocked())
+                @if($order->order_type === 'design_printing' && $order->designJob)
+                <!-- Blok 2: Spesifikasi Desain & Produksi -->
+                <div class="p-4 bg-amber-50/70 dark:bg-slate-900 border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl space-y-3">
+                    <div class="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-amber-400">
+                        Spesifikasi Desain & Produksi
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="sm:col-span-2">
+                            <label for="edit_design_title" class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1">
+                                Judul Desain / Produk <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text"
+                                   id="edit_design_title"
+                                   name="title"
+                                   required
+                                   maxlength="150"
+                                   value="{{ $errors->editOrder->any() ? old('title') : $order->designJob->title }}"
+                                   class="neo-input text-xs py-2 w-full">
+                        </div>
+
+                        <div>
+                            <label for="edit_dimensions" class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1">
+                                Dimensi / Ukuran
+                            </label>
+                            <input type="text"
+                                   id="edit_dimensions"
+                                   name="dimensions"
+                                   maxlength="150"
+                                   placeholder="Misal: 3 x 1 meter (3.00 m²)"
+                                   value="{{ $errors->editOrder->any() ? old('dimensions') : $order->designJob->clean_dimensions }}"
+                                   class="neo-input text-xs py-2 w-full">
+                        </div>
+
+                        <div>
+                            <label for="edit_material_notes" class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1">
+                                Bahan & Finishing
+                            </label>
+                            <input type="text"
+                                   id="edit_material_notes"
+                                   name="material_notes"
+                                   maxlength="255"
+                                   placeholder="Misal: Flexi Korea 380gr + Mata Ayam"
+                                   value="{{ $errors->editOrder->any() ? old('material_notes') : $order->designJob->material_notes }}"
+                                   class="neo-input text-xs py-2 w-full">
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1">
+                                Desainer Ditugaskan
+                            </label>
+                            @php
+                                $editDesignerOpts = ['' => 'Antrean Umum Cabang'];
+                                foreach(($designers ?? collect()) as $d) {
+                                    $editDesignerOpts[$d->id] = $d->name . ($d->branch ? ' (' . $d->branch->code . ')' : '');
+                                }
+                                $selectedDesigner = $errors->editOrder->any() ? old('designer_id') : ($order->designJob->designer_id ?? '');
+                            @endphp
+                            <x-neo-select name="designer_id" :options="$editDesignerOpts" :value="$selectedDesigner" />
+                        </div>
+
+                        <div>
+                            <label for="edit_deadline_at" class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1">
+                                Deadline Produksi
+                            </label>
+                            @php
+                                $defaultDeadline = $order->designJob->deadline_at
+                                    ? $order->designJob->deadline_at->format('Y-m-d\TH:i')
+                                    : '';
+                            @endphp
+                            <input type="datetime-local"
+                                   id="edit_deadline_at"
+                                   name="deadline_at"
+                                   value="{{ $errors->editOrder->any() ? old('deadline_at') : $defaultDeadline }}"
+                                   class="neo-input text-xs py-2 w-full">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="edit_design_fee" class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1">
+                                Biaya Jasa Desain (Rp · Opsional, termasuk di subtotal item utama)
+                            </label>
+                            @php
+                                $rawDesignFee = $errors->editOrder->any()
+                                    ? old('design_fee', 0)
+                                    : (int) round((float) ($order->designJob->design_fee ?? 0));
+                            @endphp
+                            <input type="text"
+                                   id="edit_design_fee"
+                                   name="design_fee"
+                                   inputmode="numeric"
+                                   data-edit-rupiah
+                                   value="{{ number_format((float) preg_replace('/[^\d]/', '', (string) $rawDesignFee), 0, ',', '.') }}"
+                                   class="neo-input text-xs py-2 w-full font-mono font-bold">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="edit_brief_notes" class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1">
+                                Catatan Brief Pelanggan
+                            </label>
+                            <textarea id="edit_brief_notes"
+                                      name="brief_notes"
+                                      rows="2"
+                                      maxlength="2000"
+                                      class="neo-input text-xs w-full leading-relaxed">{{ $errors->editOrder->any() ? old('brief_notes') : $order->designJob->brief_notes }}</textarea>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
+                @if($order->items->isNotEmpty())
+                <!-- Blok 3: Rincian Item, Qty & Harga -->
+                <div class="p-4 bg-white dark:bg-slate-900 border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                            Rincian Item, Qty & Harga Tagihan
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-700 text-[10px] font-black text-emerald-900 dark:text-emerald-300">
+                            DP Terbayar: Rp {{ number_format($order->paid_amount, 0, ',', '.') }} (Terkunci)
+                        </span>
+                    </div>
+
+                    <div class="space-y-2.5" id="edit-order-items-list">
+                        @foreach($order->items as $idx => $item)
+                        @php
+                            $isMainDesignItem = ($idx === 0 && $order->order_type === 'design_printing' && $order->designJob);
+                            $itemNameVal = $errors->editOrder->any() ? old("items.{$idx}.item_name", $item->item_name) : $item->item_name;
+                            $itemQtyVal = $errors->editOrder->any() ? old("items.{$idx}.qty", $item->qty) : $item->qty;
+                            $itemPriceVal = $errors->editOrder->any()
+                                ? old("items.{$idx}.unit_price", (int) round((float) $item->unit_price))
+                                : (int) round((float) $item->unit_price);
+                        @endphp
+                        <div class="p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700 rounded-xl grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end" data-edit-item-row>
+                            <input type="hidden" name="items[{{ $idx }}][id]" value="{{ $item->id }}">
+                            <div class="sm:col-span-5">
+                                <label class="block text-[10px] font-black uppercase text-slate-600 dark:text-slate-400 mb-1">
+                                    {{ $isMainDesignItem ? 'Layanan Utama (Ikut Judul)' : 'Nama Item' }}
+                                </label>
+                                <input type="text"
+                                       name="items[{{ $idx }}][item_name]"
+                                       required
+                                       maxlength="150"
+                                       value="{{ $itemNameVal }}"
+                                       @if($isMainDesignItem) id="edit_main_item_name" readonly class="neo-input text-xs py-1.5 w-full bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 cursor-not-allowed" @else class="neo-input text-xs py-1.5 w-full" @endif>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[10px] font-black uppercase text-slate-600 dark:text-slate-400 mb-1">Qty</label>
+                                <input type="number"
+                                       name="items[{{ $idx }}][qty]"
+                                       min="1"
+                                       step="1"
+                                       required
+                                       value="{{ $itemQtyVal }}"
+                                       data-edit-qty
+                                       class="neo-input text-xs py-1.5 w-full font-mono font-bold text-center">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <label class="block text-[10px] font-black uppercase text-slate-600 dark:text-slate-400 mb-1">Harga Satuan (Rp)</label>
+                                <input type="text"
+                                       name="items[{{ $idx }}][unit_price]"
+                                       inputmode="numeric"
+                                       required
+                                       value="{{ number_format((float) preg_replace('/[^\d]/', '', (string) $itemPriceVal), 0, ',', '.') }}"
+                                       data-edit-price
+                                       data-edit-rupiah
+                                       class="neo-input text-xs py-1.5 w-full font-mono font-bold text-right">
+                            </div>
+                            <div class="sm:col-span-2 text-right">
+                                <span class="block text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 mb-1">Subtotal</span>
+                                <span class="block text-xs font-black text-slate-900 dark:text-white font-mono py-1.5" data-edit-subtotal>
+                                    Rp {{ number_format($item->subtotal, 0, ',', '.') }}
+                                </span>
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
+                        <span class="font-black uppercase text-slate-700 dark:text-slate-300">Total Tagihan Baru</span>
+                        <span id="edit-order-new-total" class="text-base font-black text-slate-900 dark:text-white font-mono">
+                            Rp {{ number_format($order->total_amount, 0, ',', '.') }}
+                        </span>
+                    </div>
+
+                    <div id="edit-order-paid-guard-warning" class="hidden p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-500 rounded-lg text-[11px] font-bold text-rose-800 dark:text-rose-300">
+                        Total tagihan baru tidak boleh lebih kecil dari DP yang sudah dibayar (Rp {{ number_format($order->paid_amount, 0, ',', '.') }}).
+                    </div>
+                </div>
+                @endif
+            @endif
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <button type="button"
+                        onclick="document.getElementById('edit-order-modal').close()"
+                        class="neo-btn bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs py-2 px-4 font-bold cursor-pointer">
+                    Batal
+                </button>
+                <button type="submit"
+                        id="btn-save-edit-order"
+                        class="neo-btn bg-amber-300 hover:bg-amber-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 text-xs py-2 px-4 font-black flex items-center gap-1.5 cursor-pointer shadow-[2px_2px_0px_0px_#0f172a] dark:border-slate-800 dark:shadow-[2px_2px_0px_0px_#000000]">
+                    <x-icon name="check" class="w-4 h-4 stroke-[2.5]" />
+                    <span>Simpan Perubahan</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</dialog>
+@endif
+
+<script>
+function openEditOrderModal() {
+    const modal = document.getElementById('edit-order-modal');
+    if (modal && typeof modal.showModal === 'function') {
+        recalculateEditOrderTotals();
+        modal.showModal();
+    }
+}
+
+function parseEditNumber(val) {
+    const cleaned = String(val || '').replace(/[^\d]/g, '');
+    return cleaned ? parseInt(cleaned, 10) : 0;
+}
+
+function formatEditRupiah(amount) {
+    return Math.round(amount).toLocaleString('id-ID');
+}
+
+function recalculateEditOrderTotals() {
+    const rows = document.querySelectorAll('#edit-order-items-list [data-edit-item-row]');
+    if (!rows.length) return;
+
+    const paidFloor = {{ (float) $order->paid_amount }};
+    let grandTotal = 0;
+
+    rows.forEach((row) => {
+        const qtyInput = row.querySelector('[data-edit-qty]');
+        const priceInput = row.querySelector('[data-edit-price]');
+        const subEl = row.querySelector('[data-edit-subtotal]');
+
+        const qty = Math.max(1, parseInt(qtyInput?.value || '1', 10) || 1);
+        const unitPrice = parseEditNumber(priceInput?.value || '0');
+        const sub = qty * unitPrice;
+        grandTotal += sub;
+
+        if (subEl) subEl.textContent = 'Rp ' + formatEditRupiah(sub);
+    });
+
+    const totalEl = document.getElementById('edit-order-new-total');
+    if (totalEl) totalEl.textContent = 'Rp ' + formatEditRupiah(grandTotal);
+
+    const warnEl = document.getElementById('edit-order-paid-guard-warning');
+    const saveBtn = document.getElementById('btn-save-edit-order');
+    const violatesFloor = grandTotal < paidFloor;
+
+    if (warnEl) warnEl.classList.toggle('hidden', !violatesFloor);
+    if (saveBtn) saveBtn.disabled = violatesFloor;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const editTitleInput = document.getElementById('edit_design_title');
+    const editMainItemName = document.getElementById('edit_main_item_name');
+    if (editTitleInput && editMainItemName) {
+        editTitleInput.addEventListener('input', () => {
+            editMainItemName.value = editTitleInput.value;
+        });
+    }
+
+    document.querySelectorAll('#edit-order-modal [data-edit-rupiah]').forEach((input) => {
+        input.addEventListener('input', () => {
+            const num = parseEditNumber(input.value);
+            input.value = num > 0 ? formatEditRupiah(num) : '0';
+            recalculateEditOrderTotals();
+        });
+    });
+
+    document.querySelectorAll('#edit-order-modal [data-edit-qty]').forEach((input) => {
+        input.addEventListener('input', () => recalculateEditOrderTotals());
+    });
+
+    @if($errors->editOrder->any())
+    openEditOrderModal();
+    @endif
+});
+</script>
 
 <script>
 

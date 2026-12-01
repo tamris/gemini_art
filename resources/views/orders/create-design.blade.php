@@ -48,7 +48,7 @@
                                     $createBranchOpts[$b->id] = $b->code . ' - ' . $b->name;
                                 }
                             @endphp
-                            <x-neo-select name="branch_id" :options="$createBranchOpts" :value="old('branch_id', Auth::user()->branch_id)" required />
+                            <x-neo-select name="branch_id" :options="$createBranchOpts" :value="old('branch_id', $prefill['branch_id'] ?? Auth::user()->branch_id)" required />
                         </div>
                         @else
                         <div>
@@ -59,27 +59,37 @@
                         </div>
                         @endif
 
-                        <div>
-                            <label class="block text-xs font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">
+                        <div class="relative" id="customer-autocomplete-wrapper">
+                            <label for="customer_name" class="block text-xs font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">
                                 Nama Customer / Instansi <span class="text-rose-500">*</span>
                             </label>
                             <input type="text" 
+                                   id="customer_name"
                                    name="customer_name" 
-                                   value="{{ old('customer_name') }}" 
+                                   value="{{ old('customer_name', $prefill['customer_name'] ?? '') }}" 
                                    required 
-                                   placeholder="Misal: Bpk. Hendra / Kopi Nusantara"
+                                   autocomplete="off"
+                                   placeholder="Ketik nama customer lama / baru..."
                                    class="w-full h-10 neo-input text-xs">
+                            <div id="customer-autocomplete-dropdown"
+                                 class="hidden absolute left-0 right-0 top-[calc(100%+4px)] z-40 bg-white dark:bg-[#0c1222] border-2 border-slate-900 dark:border-slate-700 rounded-xl shadow-[4px_4px_0px_0px_#0f172a] dark:shadow-[4px_4px_0px_0px_#000000] overflow-hidden max-h-60 overflow-y-auto">
+                            </div>
+                            @if(!empty($prefill['customer_name']))
+                            <p class="mt-1 text-[10px] font-bold text-sky-700 dark:text-sky-400">
+                                Data customer diisi otomatis dari order sebelumnya.
+                            </p>
+                            @endif
                         </div>
 
                         <div>
-                            <label class="block text-xs font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">
+                            <label for="customer_phone" class="block text-xs font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">
                                 No. WhatsApp / Telepon
                             </label>
                             <input type="tel" 
                                    id="customer_phone"
                                    name="customer_phone" 
                                    data-phone-mask
-                                   value="{{ old('customer_phone') }}" 
+                                   value="{{ old('customer_phone', $prefill['customer_phone'] ?? '') }}" 
                                    placeholder="0823-2323-2323"
                                    maxlength="16"
                                    autocomplete="tel"
@@ -1521,7 +1531,124 @@ document.addEventListener('DOMContentLoaded', function() {
     @endif
 
     recalculateAllTotals();
+    initCustomerAutocomplete();
 });
+
+function initCustomerAutocomplete() {
+    const nameInput = document.getElementById('customer_name');
+    const phoneInput = document.getElementById('customer_phone');
+    const dropdown = document.getElementById('customer-autocomplete-dropdown');
+    const wrapper = document.getElementById('customer-autocomplete-wrapper');
+    if (!nameInput || !dropdown || !wrapper) return;
+
+    const searchUrl = @json(route('orders.customers.search'));
+    let debounceTimer = null;
+    let activeController = null;
+
+    function hideDropdown() {
+        dropdown.classList.add('hidden');
+    }
+
+    function renderCustomers(customers) {
+        if (!customers || customers.length === 0) {
+            hideDropdown();
+            return;
+        }
+
+        dropdown.innerHTML = '';
+
+        const header = document.createElement('div');
+        header.className = 'px-3 py-1.5 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400';
+        header.textContent = 'Customer Sebelumnya (Klik untuk isi cepat)';
+        dropdown.appendChild(header);
+
+        customers.forEach((cust) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'w-full text-left px-3 py-2 hover:bg-amber-100/80 dark:hover:bg-slate-800 border-b last:border-b-0 border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 cursor-pointer transition-colors';
+
+            const left = document.createElement('div');
+            left.className = 'min-w-0';
+
+            const titleEl = document.createElement('div');
+            titleEl.className = 'text-xs font-black text-slate-900 dark:text-white truncate';
+            titleEl.textContent = cust.customer_name;
+            left.appendChild(titleEl);
+
+            if (cust.customer_phone) {
+                const phoneEl = document.createElement('div');
+                phoneEl.className = 'text-[10px] font-semibold text-slate-500 dark:text-slate-400';
+                phoneEl.textContent = 'WA: ' + cust.customer_phone;
+                left.appendChild(phoneEl);
+            }
+
+            const countBadge = document.createElement('span');
+            countBadge.className = 'shrink-0 px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950/60 text-sky-900 dark:text-sky-300 border border-sky-300 dark:border-sky-700 text-[10px] font-black';
+            countBadge.textContent = cust.orders_count + ' order';
+
+            btn.appendChild(left);
+            btn.appendChild(countBadge);
+
+            btn.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                nameInput.value = cust.customer_name;
+                if (phoneInput && cust.customer_phone) {
+                    phoneInput.value = cust.customer_phone;
+                    phoneInput.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+                hideDropdown();
+            });
+
+            dropdown.appendChild(btn);
+        });
+
+        dropdown.classList.remove('hidden');
+    }
+
+    async function fetchSuggestions(query) {
+        if (activeController) activeController.abort();
+        activeController = new AbortController();
+
+        try {
+            const res = await fetch(`${searchUrl}?q=${encodeURIComponent(query)}`, {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                signal: activeController.signal,
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            renderCustomers(data.customers || []);
+        } catch (err) {
+            if (err.name !== 'AbortError') hideDropdown();
+        }
+    }
+
+    nameInput.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        const val = nameInput.value.trim();
+        if (val.length < 1) {
+            hideDropdown();
+            return;
+        }
+        debounceTimer = setTimeout(() => fetchSuggestions(val), 180);
+    });
+
+    nameInput.addEventListener('focus', () => {
+        const val = nameInput.value.trim();
+        if (val.length >= 1) {
+            fetchSuggestions(val);
+        }
+    });
+
+    nameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') hideDropdown();
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!wrapper.contains(e.target)) {
+            hideDropdown();
+        }
+    });
+}
 </script>
 @endpush
 @endsection

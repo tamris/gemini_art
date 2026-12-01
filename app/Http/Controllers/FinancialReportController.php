@@ -126,18 +126,11 @@ class FinancialReportController extends Controller
         $totalOperatingExpense = $operationalExpense + $refundExpense + $otherExpense;
         $totalCashOut = (float) (clone $baseMovementQuery)->where('type', 'out')->sum('amount');
 
-        // 3.1. HPP (Cost of Goods Sold / Biaya Modal Vendor) Analysis
-        $periodOrdersQuery = Order::query()
-            ->where('work_status', '!=', 'canceled')
-            ->whereBetween('created_at', [$startDate, $endDate]);
-
-        if ($branchId) {
-            $periodOrdersQuery->where('branch_id', $branchId);
-        }
-
-        $totalCogs = (float) (clone $periodOrdersQuery)->whereNotNull('total_cost')->sum('total_cost');
-        $incompleteCostOrdersCount = (int) (clone $periodOrdersQuery)->whereNull('total_cost')->count();
-        $totalOrdersInPeriod = (int) (clone $periodOrdersQuery)->count();
+        // 3.1. HPP (Cost of Goods Sold / Biaya Modal Vendor) matched proportionally to cash received in period
+        $cogsMetrics = $this->calculateCashMatchedCogs($startDate, $endDate, $branchId ? (int) $branchId : null);
+        $totalCogs = $cogsMetrics['total_cogs'];
+        $incompleteCostOrdersCount = $cogsMetrics['incomplete_orders_count'];
+        $totalOrdersInPeriod = $cogsMetrics['paid_orders_count'];
 
         // Gross Profit (Laba Kotor = Omzet - HPP Modal)
         $grossProfit = $totalRevenue - $totalCogs;
@@ -197,15 +190,18 @@ class FinancialReportController extends Controller
         $branchComparison = [];
         if (!$branchId) {
             foreach ($branches as $b) {
-                $bIn = (float) CashMovement::where('branch_id', $b->id)
+                $bRevenue = (float) CashMovement::where('branch_id', $b->id)
                     ->whereBetween('created_at', [$startDate, $endDate])
                     ->where('type', 'in')
+                    ->whereIn('category', ['order_dp', 'order_settlement', 'retail_pos'])
                     ->sum('amount');
 
                 $bOut = (float) CashMovement::where('branch_id', $b->id)
                     ->whereBetween('created_at', [$startDate, $endDate])
                     ->where('type', 'out')
                     ->sum('amount');
+
+                $bCogs = $this->calculateCashMatchedCogs($startDate, $endDate, $b->id)['total_cogs'];
 
                 $bReceivables = (float) Order::where('branch_id', $b->id)
                     ->where('work_status', '!=', 'canceled')
@@ -215,9 +211,10 @@ class FinancialReportController extends Controller
 
                 $branchComparison[] = [
                     'branch' => $b,
-                    'revenue' => $bIn,
+                    'revenue' => $bRevenue,
+                    'cogs' => $bCogs,
                     'expense' => $bOut,
-                    'profit' => $bIn - $bOut,
+                    'profit' => $bRevenue - $bCogs - $bOut,
                     'cash_balance' => $b->activeCashBalance(),
                     'receivables' => $bReceivables,
                 ];
@@ -266,6 +263,68 @@ class FinancialReportController extends Controller
             'branchComparison',
             'recentTransactions'
         ));
+    }
+
+    /**
+     * Match COGS (HPP) proportionally to revenue cash received inside the reporting period.
+     * Ensures cross-month settlements carry their corresponding vendor cost without double-counting.
+     *
+     * @return array{total_cogs: float, incomplete_orders_count: int, paid_orders_count: int}
+     */
+    private function calculateCashMatchedCogs(Carbon $startDate, Carbon $endDate, ?int $branchId = null): array
+    {
+        $movementQuery = CashMovement::query()
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->where('type', 'in')
+            ->whereIn('category', ['order_dp', 'order_settlement', 'retail_pos'])
+            ->whereNotNull('order_id');
+
+        if ($branchId !== null) {
+            $movementQuery->where('branch_id', $branchId);
+        }
+
+        $paidByOrder = $movementQuery
+            ->selectRaw('order_id, SUM(amount) as paid_in_period')
+            ->groupBy('order_id')
+            ->pluck('paid_in_period', 'order_id');
+
+        if ($paidByOrder->isEmpty()) {
+            return [
+                'total_cogs' => 0.0,
+                'incomplete_orders_count' => 0,
+                'paid_orders_count' => 0,
+            ];
+        }
+
+        $orders = Order::query()
+            ->whereIn('id', $paidByOrder->keys())
+            ->where('work_status', '!=', 'canceled')
+            ->get(['id', 'total_amount', 'total_cost']);
+
+        $totalCogs = 0.0;
+        $incompleteCount = 0;
+
+        foreach ($orders as $order) {
+            $paidInPeriod = (float) ($paidByOrder[$order->id] ?? 0);
+            if ($paidInPeriod <= 0) {
+                continue;
+            }
+
+            if ($order->total_cost === null) {
+                $incompleteCount++;
+                continue;
+            }
+
+            $orderTotal = (float) $order->total_amount;
+            $ratio = $orderTotal > 0 ? min(1.0, $paidInPeriod / $orderTotal) : 1.0;
+            $totalCogs += round((float) $order->total_cost * $ratio, 2);
+        }
+
+        return [
+            'total_cogs' => round($totalCogs, 2),
+            'incomplete_orders_count' => $incompleteCount,
+            'paid_orders_count' => $orders->count(),
+        ];
     }
 }
 

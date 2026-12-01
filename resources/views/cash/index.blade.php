@@ -6,19 +6,14 @@
 <div class="space-y-6">
 
     <!-- Header Section -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-black dark:border-slate-800">
-        <div>
-            <div class="flex items-center gap-2 mb-1">
-                <span class="w-3 h-3 rounded-full bg-purple-500"></span>
-                <span class="text-xs font-black uppercase tracking-wider text-purple-900 dark:text-purple-300">
-                    Buku Kas & Mutasi Keuangan
-                </span>
-            </div>
-            <h1 class="text-2xl font-black text-black dark:text-white">Buku Kas Harian & Audit Operasional</h1>
-            <!-- <p class="text-xs font-semibold text-slate-600 mt-0.5">
-                Pencatatan kas masuk DP/pelunasan/POS dan kas keluar operasional untuk mencegah kebocoran omset.
-            </p> -->
-        </div>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h1 class="text-2xl font-black text-black dark:text-white">
+            @if(Auth::user()->isOwner())
+                Buku Kas & Mutasi Keuangan
+            @else
+                Buku Kas Harian &bull; {{ Auth::user()->branch?->clean_name }}
+            @endif
+        </h1>
         <button type="button" 
                 onclick="document.getElementById('add-expense-modal').showModal(); if(window.applySmartCashCategories) window.applySmartCashCategories();"
                 class="neo-btn bg-amber-300 hover:bg-amber-400 dark:bg-amber-400 dark:hover:bg-amber-300 dark:text-slate-950 text-xs py-2 px-4 font-black text-black cursor-pointer shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000] self-start sm:self-auto flex items-center gap-1.5">
@@ -42,14 +37,14 @@
                 Rp {{ number_format($currentBalance, 0, ',', '.') }}
             </div>
             <div class="mt-2 text-[11px] font-bold text-slate-700 dark:text-slate-400">
-                Khusus Tunai · {{ $selectedBranch ? $selectedBranch->name : 'Seluruh Cabang' }}
+                Khusus Tunai · {{ $selectedBranch ? $selectedBranch->clean_name : 'Seluruh Cabang' }}
             </div>
         </div>
 
         <!-- Saldo Non-Tunai (QRIS & Transfer Bank) -->
         <div class="p-5 bg-sky-100 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 rounded-xl shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#000000]">
             <div class="text-xs font-black uppercase text-slate-700 dark:text-sky-400 mb-1 flex items-center justify-between">
-                <span>Saldo Non-Tunai (Bank/QRIS)</span>
+                <span>Saldo Non-Tunai</span>
                 <svg class="w-4 h-4 text-sky-800 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
                 </svg>
@@ -98,7 +93,7 @@
 
     <!-- Filter Card (Instant Auto-Filter) -->
     <div class="neo-box p-4 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] relative overflow-visible z-20">
-        <form method="GET" action="{{ route('cash.index') }}" data-auto-submit class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+        <form method="GET" action="{{ route('cash.index') }}" data-auto-submit class="grid grid-cols-1 sm:grid-cols-2 {{ Auth::user()->isOwner() ? 'lg:grid-cols-6' : 'lg:grid-cols-5' }} gap-3 items-end">
             
             @if(Auth::user()->isOwner())
             <div>
@@ -240,10 +235,11 @@
                     <thead>
                         <tr class="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-black uppercase tracking-wider">
                         <th class="py-3 px-4">Waktu</th>
+                        @if(Auth::user()->isOwner())
                         <th class="py-3 px-4">Cabang</th>
+                        @endif
                         <th class="py-3 px-4">Kategori</th>
                         <th class="py-3 px-4">Keterangan</th>
-                        <th class="py-3 px-4">No. Order Terkait</th>
                         <th class="py-3 px-4">Metode</th>
                         <th class="py-3 px-4">Petugas</th>
                         <th class="py-3 px-4 text-right">Nominal</th>
@@ -256,11 +252,13 @@
                             {{ $m->created_at->format('d/m/Y H:i') }}
                         </td>
 
+                        @if(Auth::user()->isOwner())
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             <span class="px-2 py-0.5 rounded border border-black dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-200 font-bold text-[10px]">
                                 {{ $m->branch->code }}
                             </span>
                         </td>
+                        @endif
 
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             <span class="inline-block px-2 py-0.5 rounded border border-black text-[10px] font-black uppercase {{ $m->category_badge_class }}">
@@ -268,22 +266,17 @@
                             </span>
                         </td>
 
-                        <td class="py-3.5 px-4 max-w-xs">
-                            @if($m->notes)
-                                <div class="font-medium text-slate-800 dark:text-slate-200 leading-snug break-words">
-                                    {{ $m->notes }}
-                                </div>
-                            @else
-                                <span class="text-slate-400 dark:text-slate-500">-</span>
-                            @endif
-                        </td>
-
-                        <td class="py-3.5 px-4 font-mono font-bold whitespace-nowrap">
+                        <td class="py-3.5 px-4 max-w-md">
                             @if($m->order)
-                                <a href="{{ route('orders.show', $m->order_id) }}" class="underline text-black dark:text-white hover:text-blue-700 dark:hover:text-amber-400">
+                                <a href="{{ route('orders.show', $m->order_id) }}" class="inline-block font-mono font-black text-[11px] underline text-black dark:text-white hover:text-blue-700 dark:hover:text-amber-400">
                                     {{ $m->order->order_number }}
                                 </a>
-                            @else
+                            @endif
+                            @if($m->notes)
+                                <div class="{{ $m->order ? 'text-[11px] text-slate-600 dark:text-slate-400 mt-0.5' : 'font-medium text-slate-800 dark:text-slate-200' }} leading-snug break-words">
+                                    {{ $m->notes }}
+                                </div>
+                            @elseif(!$m->order)
                                 <span class="text-slate-400 dark:text-slate-500">-</span>
                             @endif
                         </td>
@@ -304,7 +297,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="8" class="py-12 text-center text-slate-400 dark:text-slate-500 font-semibold">
+                        <td colspan="{{ Auth::user()->isOwner() ? '7' : '6' }}" class="py-12 text-center text-slate-400 dark:text-slate-500 font-semibold">
                             Belum ada riwayat mutasi kas yang sesuai.
                         </td>
                     </tr>
