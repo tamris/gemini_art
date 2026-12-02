@@ -41,13 +41,15 @@ class WhatsNewModalTest extends TestCase
 
         $response = $this->actingAs($this->user)->get(route('dashboard'));
 
+        $latestFirstTitle = config('changelog.releases.0.items.0.title');
+
         $response->assertOk();
         $response->assertSee('id="whats-new-modal"', false);
         $response->assertSee('data-auto-show="1"', false);
         $response->assertSee('Apa yang Baru');
         $response->assertSee('v' . $currentVersion);
         $response->assertSee('02/12/2026');
-        $response->assertSee('Arsip Cloud (Sampah &amp; Pulihkan)', false);
+        $response->assertSee($latestFirstTitle);
     }
 
     public function test_acknowledging_version_persists_to_database_and_disables_auto_show(): void

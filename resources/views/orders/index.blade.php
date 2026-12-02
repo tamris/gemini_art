@@ -14,13 +14,13 @@
                 Daftar Order & Antrean &bull; {{ Auth::user()->branch?->clean_name }}
             @endif
         </h1>
-        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
-            <a href="{{ route('orders.create-design') }}" class="neo-btn bg-sky-400 hover:bg-sky-300 dark:text-slate-950 text-xs py-2 px-3.5 text-black font-black flex items-center gap-1.5 whitespace-nowrap dark:border-slate-800 dark:shadow-[2px_2px_0px_0px_#000000]">
-                <x-icon name="plus" class="w-4 h-4" stroke-width="2.5" />
+        <div class="grid grid-cols-2 sm:flex sm:flex-nowrap items-center gap-2 w-full sm:w-auto shrink-0">
+            <a href="{{ route('orders.create-design') }}" class="neo-btn bg-sky-400 hover:bg-sky-300 dark:text-slate-950 text-xs py-2 px-3.5 text-black font-black flex items-center justify-center gap-1.5 whitespace-nowrap dark:border-slate-800 dark:shadow-[2px_2px_0px_0px_#000000]">
+                <x-icon name="plus" class="w-4 h-4 shrink-0" stroke-width="2.5" />
                 <span>Order Desain Baru</span>
             </a>
-            <a href="{{ route('pos.index') }}" class="neo-btn bg-amber-300 hover:bg-amber-400 dark:text-slate-950 text-xs py-2 px-3.5 text-black font-black flex items-center gap-1.5 whitespace-nowrap dark:border-slate-800 dark:shadow-[2px_2px_0px_0px_#000000]">
-                <x-icon name="shopping-cart" class="w-4 h-4" />
+            <a href="{{ route('pos.index') }}" class="neo-btn bg-amber-300 hover:bg-amber-400 dark:text-slate-950 text-xs py-2 px-3.5 text-black font-black flex items-center justify-center gap-1.5 whitespace-nowrap dark:border-slate-800 dark:shadow-[2px_2px_0px_0px_#000000]">
+                <x-icon name="shopping-cart" class="w-4 h-4 shrink-0" />
                 <span>Kasir POS</span>
             </a>
         </div>
@@ -137,11 +137,11 @@
                 </p>
             </div>
 
-            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+            <div class="grid grid-cols-2 sm:flex sm:flex-nowrap items-center gap-2 w-full lg:w-auto shrink-0">
                 <button type="button"
                         id="btn-bulk-invoice"
                         onclick="submitBulkInvoice()"
-                        class="neo-btn bg-emerald-400 hover:bg-emerald-300 disabled:opacity-45 disabled:shadow-none disabled:cursor-not-allowed text-slate-950 text-xs py-1.5 px-3 font-black flex items-center gap-1.5 whitespace-nowrap cursor-pointer shadow-[2px_2px_0px_0px_#0f172a] dark:border-slate-800 dark:shadow-[2px_2px_0px_0px_#000000]">
+                        class="neo-btn bg-emerald-400 hover:bg-emerald-300 disabled:opacity-45 disabled:shadow-none disabled:cursor-not-allowed text-slate-950 text-xs py-1.5 px-3 font-black flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-[2px_2px_0px_0px_#0f172a] dark:border-slate-800 dark:shadow-[2px_2px_0px_0px_#000000]">
                     <x-icon name="file-text" class="w-3.5 h-3.5 shrink-0" />
                     <span>Invoice Gabungan</span>
                 </button>
@@ -149,7 +149,7 @@
                 <button type="button"
                         id="btn-bulk-settle"
                         onclick="openBatchSettleModal()"
-                        class="neo-btn bg-sky-300 hover:bg-sky-400 disabled:opacity-45 disabled:shadow-none disabled:cursor-not-allowed text-slate-950 text-xs py-1.5 px-3 font-black flex items-center gap-1.5 whitespace-nowrap tabular-nums cursor-pointer shadow-[2px_2px_0px_0px_#0f172a] dark:border-slate-800 dark:shadow-[2px_2px_0px_0px_#000000]">
+                        class="neo-btn bg-sky-300 hover:bg-sky-400 disabled:opacity-45 disabled:shadow-none disabled:cursor-not-allowed text-slate-950 text-xs py-1.5 px-3 font-black flex items-center justify-center gap-1.5 whitespace-nowrap tabular-nums cursor-pointer shadow-[2px_2px_0px_0px_#0f172a] dark:border-slate-800 dark:shadow-[2px_2px_0px_0px_#000000]">
                     <x-icon name="check-circle" class="w-3.5 h-3.5 shrink-0" />
                     <span id="btn-bulk-settle-label">Lunasi</span>
                 </button>
@@ -157,7 +157,7 @@
                 <button type="button"
                         onclick="clearOrderSelection()"
                         title="Batalkan semua pilihan"
-                        class="neo-btn bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs py-1.5 px-2.5 font-bold flex items-center gap-1 whitespace-nowrap cursor-pointer shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:border-slate-700 dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
+                        class="col-span-2 sm:col-span-1 neo-btn bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs py-1.5 px-2.5 font-bold flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:border-slate-700 dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
                     <x-icon name="x" class="w-3.5 h-3.5 shrink-0" />
                     <span>Batal</span>
                 </button>
@@ -167,9 +167,147 @@
 
     <!-- Filter Results Container (Live Smooth Replacement) -->
     <div id="filter-results-container">
-        <!-- Orders Table -->
+        <!-- Orders Table (Desktop/Tablet) & Card List (Mobile) -->
         <div class="neo-box bg-white dark:bg-[#0c1222] overflow-hidden border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000]">
-            <div tabindex="0" role="region" aria-label="Daftar order dan transaksi" class="overflow-x-auto">
+            <!-- Mobile Card View (< md) -->
+            <div class="md:hidden">
+                @if($orders->count() > 0)
+                <div class="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <label class="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                        <input type="checkbox"
+                               data-select-all-orders
+                               aria-label="Pilih semua order di halaman ini"
+                               class="neo-checkbox">
+                        <span>Pilih Semua</span>
+                    </label>
+                    <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 tabular-nums">
+                        {{ $orders->count() }} order
+                    </span>
+                </div>
+                @endif
+
+                <div class="divide-y divide-slate-200 dark:divide-slate-800">
+                    @forelse($orders as $order)
+                    @php
+                        $orderTitle = $order->order_type === 'design_printing'
+                            ? ($order->designJob->title ?? 'Desain Kustom')
+                            : 'Transaksi Kasir POS Ritel';
+                    @endphp
+                    <div class="p-3.5 space-y-2.5 hover:bg-amber-50/40 dark:hover:bg-slate-800/30 transition-colors">
+                        <!-- Row 1: Checkbox + Order No + Branch/Type (Left) | Date (Right) -->
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                @if(!$order->isCanceled())
+                                <input type="checkbox"
+                                       data-order-checkbox
+                                       value="{{ $order->id }}"
+                                       data-order-number="{{ $order->order_number }}"
+                                       data-customer-name="{{ $order->customer_name }}"
+                                       data-title="{{ $orderTitle }}"
+                                       data-total="{{ (float) $order->total_amount }}"
+                                       data-remaining="{{ (float) $order->remaining_amount }}"
+                                       aria-label="Pilih order {{ $order->order_number }}"
+                                       class="neo-checkbox shrink-0">
+                                @else
+                                <span class="inline-block w-4 text-center text-slate-300 dark:text-slate-700 shrink-0" title="Order dibatalkan">&mdash;</span>
+                                @endif
+                                <a href="{{ route('orders.show', $order->id) }}" class="font-mono font-black text-xs text-slate-900 dark:text-white underline decoration-slate-400 underline-offset-2 whitespace-nowrap hover:text-blue-700 dark:hover:text-amber-400 truncate">
+                                    {{ $order->order_number }}
+                                </a>
+                                @if(Auth::user()->isOwner())
+                                <span class="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold text-[9px] uppercase shrink-0">
+                                    {{ $order->branch?->code ?? '-' }}
+                                </span>
+                                @endif
+                            </div>
+                            <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold tabular-nums whitespace-nowrap shrink-0">
+                                {{ $order->created_at->translatedFormat('d M, H:i') }}
+                            </span>
+                        </div>
+
+                        <!-- Row 2: Customer, Title & Status Pills (Full Width) -->
+                        <div class="space-y-1.5">
+                            <div>
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <span class="font-extrabold text-sm text-slate-950 dark:text-white leading-snug truncate">
+                                        {{ $order->customer_name }}
+                                    </span>
+                                    <span class="px-1.5 py-0.2 rounded border border-slate-900/60 dark:border-slate-700 text-[9px] font-black uppercase tracking-wide shrink-0 {{ $order->order_type === 'design_printing' ? 'bg-sky-100 text-sky-900 dark:bg-sky-950/60 dark:text-sky-300' : 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300' }}">
+                                        {{ $order->order_type === 'design_printing' ? 'Desain' : 'POS' }}
+                                    </span>
+                                </div>
+                                <div class="text-xs text-slate-600 dark:text-slate-300 font-semibold leading-snug line-clamp-1 mt-0.5">
+                                    {{ $orderTitle }}
+                                </div>
+                                @if($order->customer_phone)
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium tabular-nums mt-0.5">
+                                    WA: {{ $order->customer_phone }}
+                                </div>
+                                @endif
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded-full border border-slate-900 text-[10px] font-black {{ $order->status_color_class }}">
+                                    {{ $order->status_label }}
+                                </span>
+                                <span class="px-2 py-0.5 rounded-full border border-slate-900 text-[10px] font-black {{ $order->payment_status_badge_class }}">
+                                    {{ $order->payment_status_label }}
+                                </span>
+                                <x-email-dispatch-badge :state="$order->email_dispatch_state" variant="inline" short />
+                            </div>
+                        </div>
+
+                        <!-- Row 3: Price (Left) & Uniform Height Action Buttons (Right) -->
+                        <div class="pt-2.5 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+                            <div class="tabular-nums min-w-0">
+                                <div class="font-extrabold text-sm text-slate-950 dark:text-white leading-tight">
+                                    Rp {{ number_format($order->total_amount, 0, ',', '.') }}
+                                </div>
+                                @if($order->remaining_amount > 0)
+                                    <div class="text-[11px] font-bold text-rose-600 dark:text-rose-400 mt-0.5">
+                                        Sisa: Rp {{ number_format($order->remaining_amount, 0, ',', '.') }}
+                                    </div>
+                                @else
+                                    <div class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-0.5 mt-0.5">
+                                        <x-icon name="check" class="w-3 h-3 text-emerald-600 dark:text-emerald-400" stroke-width="2.5" />
+                                        <span>Lunas</span>
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <a href="{{ route('orders.show', $order->id) }}"
+                                   class="h-8 px-2.5 rounded-lg border-[1.5px] border-slate-900 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-[11px] font-black inline-flex items-center justify-center gap-1.5 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                                    <x-icon name="eye" class="w-3.5 h-3.5 shrink-0" />
+                                    <span>Detail</span>
+                                </a>
+                                <a href="{{ route('orders.receipt', $order->id) }}"
+                                   target="_blank"
+                                   title="Cetak Struk Kasir Thermal"
+                                   aria-label="Cetak Struk"
+                                   class="w-8 h-8 rounded-lg border-[1.5px] border-slate-900 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none flex items-center justify-center transition-all cursor-pointer">
+                                    <x-icon name="printer" class="w-3.5 h-3.5" />
+                                </a>
+                                <a href="{{ route('orders.invoice', $order->id) }}"
+                                   target="_blank"
+                                   title="Cetak Invoice Formal A4"
+                                   aria-label="Cetak Invoice"
+                                   class="w-8 h-8 rounded-lg border-[1.5px] border-slate-900 dark:border-slate-700 bg-amber-300 hover:bg-amber-400 text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none flex items-center justify-center transition-all cursor-pointer">
+                                    <x-icon name="file-text" class="w-3.5 h-3.5" />
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    @empty
+                    <div class="py-12 px-4 text-center text-xs text-slate-400 dark:text-slate-500 font-semibold">
+                        Tidak ditemukan order yang sesuai dengan kriteria filter.
+                    </div>
+                    @endforelse
+                </div>
+            </div>
+
+            <!-- Tablet & Desktop Table (>= md) -->
+            <div tabindex="0" role="region" aria-label="Daftar order dan transaksi" class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left text-xs border-collapse">
                     <thead>
                         <tr class="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-black uppercase tracking-wider">
@@ -418,31 +556,39 @@
         return Array.from(document.querySelectorAll('input[data-order-checkbox]'));
     }
 
+    function getUniqueOrderCount() {
+        return new Set(getOrderCheckboxes().map(cb => cb.value)).size;
+    }
+
     function getSelectedOrders() {
-        return getOrderCheckboxes()
-            .filter(cb => cb.checked)
-            .map(cb => ({
-                id: cb.value,
-                orderNumber: cb.dataset.orderNumber || '',
-                customerName: cb.dataset.customerName || '',
-                title: cb.dataset.title || '',
-                total: parseFloat(cb.dataset.total || '0'),
-                remaining: parseFloat(cb.dataset.remaining || '0'),
-            }));
+        const unique = new Map();
+        getOrderCheckboxes().forEach(cb => {
+            if (cb.checked && !unique.has(cb.value)) {
+                unique.set(cb.value, {
+                    id: cb.value,
+                    orderNumber: cb.dataset.orderNumber || '',
+                    customerName: cb.dataset.customerName || '',
+                    title: cb.dataset.title || '',
+                    total: parseFloat(cb.dataset.total || '0'),
+                    remaining: parseFloat(cb.dataset.remaining || '0'),
+                });
+            }
+        });
+        return Array.from(unique.values());
     }
 
     function syncBulkToolbar() {
         const bar = document.getElementById('orders-bulk-bar');
         if (!bar) return;
 
-        const allCbs = getOrderCheckboxes();
+        const totalUnique = getUniqueOrderCount();
         const selected = getSelectedOrders();
-        const selectAll = document.querySelector('input[data-select-all-orders]');
+        const selectAllInputs = document.querySelectorAll('input[data-select-all-orders]');
 
-        if (selectAll) {
-            selectAll.checked = allCbs.length > 0 && selected.length === allCbs.length;
-            selectAll.indeterminate = selected.length > 0 && selected.length < allCbs.length;
-        }
+        selectAllInputs.forEach(selectAll => {
+            selectAll.checked = totalUnique > 0 && selected.length === totalUnique;
+            selectAll.indeterminate = selected.length > 0 && selected.length < totalUnique;
+        });
 
         if (selected.length === 0) {
             bar.classList.add('hidden');
@@ -562,15 +708,21 @@
         }
     };
 
-    // Event delegation so checkboxes keep working after live-filter DOM replacement
+    // Event delegation so checkboxes keep working across mobile/desktop & live-filter DOM replacement
     document.addEventListener('change', (e) => {
         if (e.target.matches('input[data-select-all-orders]')) {
             const checked = e.target.checked;
             getOrderCheckboxes().forEach(cb => { cb.checked = checked; });
+            document.querySelectorAll('input[data-select-all-orders]').forEach(sa => { sa.checked = checked; });
             syncBulkToolbar();
             return;
         }
         if (e.target.matches('input[data-order-checkbox]')) {
+            const orderId = e.target.value;
+            const checked = e.target.checked;
+            getOrderCheckboxes().forEach(cb => {
+                if (cb.value === orderId) cb.checked = checked;
+            });
             syncBulkToolbar();
         }
     });

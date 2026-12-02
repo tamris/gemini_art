@@ -12,6 +12,7 @@ use App\Http\Controllers\WorkdeskController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VendorShareController;
 use App\Http\Controllers\WhatsNewController;
+use App\Http\Controllers\SidebarPreferenceController;
 use App\Http\Middleware\EnforceDailySessionCutoff;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware(['auth', EnforceDailySessionCutoff::class])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/whats-new/acknowledge', [WhatsNewController::class, 'acknowledge'])->name('whats-new.acknowledge');
+    Route::post('/preferences/sidebar', [SidebarPreferenceController::class, 'update'])->name('preferences.sidebar.update');
 
     // Orders Management
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');

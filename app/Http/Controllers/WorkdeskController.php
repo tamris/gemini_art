@@ -346,6 +346,14 @@ class WorkdeskController extends Controller
             'file_size' => $fileSize,
         ]);
 
+        if (!$job->designer_id) {
+            $uploader = Auth::user();
+            if ($uploader && $uploader->id === $userId && $uploader->isDesigner()) {
+                $job->designer_id = $userId;
+                $job->save();
+            }
+        }
+
         if ($fileType === 'final_print') {
             $job->order->work_status = 'ready_to_print';
             $job->order->save();

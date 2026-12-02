@@ -96,6 +96,7 @@
                                    class="w-full h-10 neo-input text-xs font-bold tracking-wider">
                         </div>
 
+                        @if(Auth::user()->isOwner())
                         <div>
                             <label class="block text-xs font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">
                                 Tugaskan ke Desainer
@@ -108,6 +109,15 @@
                             @endphp
                             <x-neo-select name="designer_id" :options="$designerOpts" :value="old('designer_id', '')" />
                         </div>
+                        @else
+                        <div>
+                            <label class="block text-xs font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">
+                                Desainer Pelaksana
+                            </label>
+                            <input type="text" disabled value="{{ Auth::user()->name }} ({{ Auth::user()->branch ? Auth::user()->branch->code : 'Pusat' }})" class="w-full h-10 neo-input text-xs bg-slate-100 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700 cursor-not-allowed">
+                            <input type="hidden" name="designer_id" value="{{ Auth::id() }}">
+                        </div>
+                        @endif
 
                     </div>
                 </div>
@@ -169,13 +179,13 @@
 
                             <!-- Panel Mode Meteran: Input Panjang & Lebar Otomatis -->
                             <div id="panel-mode-meter" class="space-y-3 pt-2.5 border-t border-amber-200 dark:border-slate-800">
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 items-end">
                                     @foreach([
                                         ['id' => 'calc_length', 'label' => 'Panjang (Meter)'],
                                         ['id' => 'calc_width', 'label' => 'Lebar / Tinggi (Meter)'],
                                     ] as $dimField)
                                     <div>
-                                        <label for="{{ $dimField['id'] }}" class="block text-xs font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider truncate">
+                                        <label for="{{ $dimField['id'] }}" class="block text-[11px] sm:text-xs font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider truncate">
                                             {{ $dimField['label'] }}
                                         </label>
                                         <input type="number" 
@@ -190,8 +200,8 @@
                                                class="w-full h-10 neo-input text-xs font-black bg-white dark:bg-slate-950 text-center">
                                     </div>
                                     @endforeach
-                                    <div>
-                                        <label class="block text-xs font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider truncate">
+                                    <div class="col-span-2 sm:col-span-1">
+                                        <label class="block text-[11px] sm:text-xs font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider truncate">
                                             Total Luas Hitung
                                         </label>
                                         <div class="w-full h-10 px-3 rounded-xl border-[1.5px] border-slate-300 dark:border-slate-700 bg-amber-50/90 dark:bg-amber-950/40 flex items-center justify-between gap-2 shadow-[1.5px_1.5px_0px_0px_#e2e8f0] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
@@ -218,15 +228,15 @@
                                                     Minimal Hitung 1 m²
                                                 </span>
                                                 <span id="min-area-help" class="text-[10px] font-semibold text-slate-600 dark:text-slate-400 leading-snug">
-                                                    Order &lt; 1 m² otomatis dibulatkan ke 1.00 m² (matikan untuk luas asli).
+                                                    Order &lt; 1 m² otomatis dibulatkan ke 1.00 m².
                                                 </span>
                                             </span>
                                         </label>
                                     </div>
 
                                     <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
-                                        <label for="min_area_scope" class="text-[10px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400 whitespace-nowrap">
-                                            Basis:
+                                        <!-- <label for="min_area_scope" class="text-[10px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400 whitespace-nowrap"> -->
+                                    
                                         </label>
                                         <div class="flex-1 sm:w-40">
                                             <select id="min_area_scope"
@@ -304,11 +314,11 @@
                                     <x-icon name="calendar" class="w-4 h-4 text-slate-700 dark:text-slate-400 stroke-[2.5]" />
                                 </button>
 
-                                <!-- Popover Positioned ABOVE the Input (Identical to Native Layout, in Soft Neo-Brutalism) -->
-                                <div data-datepicker-popover class="hidden absolute bottom-full mb-2 left-0 z-50 bg-white dark:bg-[#0c1222] border-2 border-slate-900 dark:border-slate-700 rounded-2xl shadow-[4px_4px_0px_0px_#0f172a] dark:shadow-[4px_4px_0px_0px_#000000] overflow-hidden select-none flex flex-row w-[360px]">
+                                <!-- Popover Positioned ABOVE the Input (Stacked on Phone, Side-by-Side 360px on Tablet/Desktop) -->
+                                <div data-datepicker-popover class="hidden absolute bottom-full mb-2 left-0 z-50 bg-white dark:bg-[#0c1222] border-2 border-slate-900 dark:border-slate-700 rounded-2xl shadow-[4px_4px_0px_0px_#0f172a] dark:shadow-[4px_4px_0px_0px_#000000] overflow-hidden select-none flex flex-col sm:flex-row w-[min(360px,calc(100dvw-2rem))] sm:w-[360px]">
                                     
-                                    <!-- Left Pane: Calendar (235px) -->
-                                    <div class="w-[235px] flex flex-col bg-white dark:bg-[#0c1222] shrink-0">
+                                    <!-- Left Pane: Calendar (235px on Tablet/Desktop, Full on Phone) -->
+                                    <div class="w-full sm:w-[235px] flex flex-col bg-white dark:bg-[#0c1222] shrink-0">
                                         <!-- Month Header (h-10 / 40px) -->
                                         <div class="h-10 px-3 bg-amber-300 border-b-2 border-slate-900 dark:border-slate-700 flex items-center justify-between shrink-0">
                                             <button type="button" data-cal-prev class="w-6 h-6 rounded-md bg-white dark:bg-slate-800 border-[1.5px] border-slate-900 dark:border-slate-700 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#000000] hover:bg-slate-50 flex items-center justify-center cursor-pointer active:translate-x-[0.5px] active:translate-y-[0.5px]">
@@ -352,10 +362,10 @@
                                         </div>
                                     </div>
 
-                                    <!-- Right Pane: Time Columns (125px) -->
-                                    <div class="w-[125px] border-l-2 border-slate-900 dark:border-slate-700 bg-white dark:bg-[#0c1222] flex flex-col shrink-0">
+                                    <!-- Right Pane: Time Columns (Full width below calendar on Phone, 125px side-by-side on Tablet/Desktop) -->
+                                    <div class="w-full sm:w-[125px] border-t-2 sm:border-t-0 sm:border-l-2 border-slate-900 dark:border-slate-700 bg-white dark:bg-[#0c1222] flex flex-col shrink-0">
                                         <!-- Header Jam & Menit (h-10 / 40px) -->
-                                        <div class="h-10 px-2 bg-amber-300 border-b-2 border-slate-900 dark:border-slate-700 flex items-center justify-center shrink-0">
+                                        <div class="h-9 sm:h-10 px-2 bg-amber-300 border-b-2 border-slate-900 dark:border-slate-700 flex items-center justify-center shrink-0">
                                             <div class="grid grid-cols-2 w-full text-center text-[10px] font-black uppercase text-slate-950 tracking-wider">
                                                 <span>Jam</span>
                                                 <span class="border-l border-slate-900/40">Menit</span>
@@ -370,8 +380,8 @@
                                             </div>
                                         </div>
 
-                                        <!-- Two Vertical Scroll Columns (h-[204px]) -->
-                                        <div class="h-[204px] flex bg-white dark:bg-[#0c1222] shrink-0">
+                                        <!-- Two Vertical Scroll Columns (compact on Phone, h-[204px] on Tablet/Desktop) -->
+                                        <div class="h-[132px] sm:h-[204px] flex bg-white dark:bg-[#0c1222] shrink-0">
                                             <!-- Hours column -->
                                             <div data-cal-hours class="w-1/2 h-full overflow-y-auto neo-time-scroll p-1 flex flex-col items-center space-y-0.5">
                                                 <!-- Hours 08..23 -->

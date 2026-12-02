@@ -15,9 +15,37 @@
             </span>
         </div>
 
-        <!-- Right: Pagination Buttons or Single Page Indicator -->
+        <!-- Right: Pagination Buttons (Compact on Phone, Full Numbered on Tablet/Desktop) -->
         @if ($paginator->hasPages())
-            <div class="flex items-center gap-1.5 flex-wrap">
+            <!-- Phone Compact Bar (< sm) -->
+            <div class="flex sm:hidden items-center justify-between w-full gap-2">
+                @if ($paginator->onFirstPage())
+                    <span aria-disabled="true" class="px-3 py-1.5 text-xs font-bold text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg cursor-not-allowed select-none">
+                        &lsaquo; Sebelumnya
+                    </span>
+                @else
+                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="px-3 py-1.5 text-xs font-black text-slate-900 dark:text-white bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border-[1.5px] border-slate-800 dark:border-slate-700 rounded-lg shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                        &lsaquo; Sebelumnya
+                    </a>
+                @endif
+
+                <span class="text-xs font-black font-mono text-slate-700 dark:text-slate-300">
+                    {{ $paginator->currentPage() }} / {{ $paginator->lastPage() }}
+                </span>
+
+                @if ($paginator->hasMorePages())
+                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="px-3 py-1.5 text-xs font-black text-slate-900 dark:text-white bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border-[1.5px] border-slate-800 dark:border-slate-700 rounded-lg shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                        Selanjutnya &rsaquo;
+                    </a>
+                @else
+                    <span aria-disabled="true" class="px-3 py-1.5 text-xs font-bold text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg cursor-not-allowed select-none">
+                        Selanjutnya &rsaquo;
+                    </span>
+                @endif
+            </div>
+
+            <!-- Tablet & Desktop Full Numbered Bar (sm: and up — unchanged!) -->
+            <div class="hidden sm:flex items-center gap-1.5 flex-wrap justify-end">
                 {{-- Previous Page Link --}}
                 @if ($paginator->onFirstPage())
                     <span aria-disabled="true" class="px-2.5 py-1 text-xs font-bold text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg cursor-not-allowed select-none">

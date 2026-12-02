@@ -183,16 +183,16 @@
             </div>
 
             <!-- Reset Button (Compact) -->
-            <div class="w-auto">
+            <div class="w-full sm:w-auto">
                 <a href="{{ route('reports.finance') }}" 
                    title="Reset Filter ke Default" 
-                   class="neo-btn {{ request()->anyFilled(['branch_id', 'date_from', 'date_to']) || (request('period') && request('period') !== 'this_month') ? 'bg-amber-200 dark:bg-amber-300 dark:text-slate-950 hover:bg-amber-300 text-slate-900 border-slate-800 font-black' : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 text-slate-600 font-bold dark:border-slate-700' }} text-xs py-2 px-3.5 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] flex items-center justify-center gap-1.5 transition-all h-[40px]">
+                   class="w-full sm:w-auto neo-btn {{ request()->anyFilled(['branch_id', 'date_from', 'date_to']) || (request('period') && request('period') !== 'this_month') ? 'bg-amber-200 dark:bg-amber-300 dark:text-slate-950 hover:bg-amber-300 text-slate-900 border-slate-800 font-black' : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 text-slate-600 font-bold dark:border-slate-700' }} text-xs py-2 px-3.5 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] flex items-center justify-center gap-1.5 transition-all h-[40px]">
                     <x-icon name="rotate-ccw" class="w-3.5 h-3.5" />
                     <span>Reset</span>
                 </a>
             </div>
 
-            <div class="ml-auto hidden md:flex items-center text-[11px] font-bold text-slate-500 dark:text-slate-400 h-[40px]">
+            <div class="w-full md:w-auto md:ml-auto flex items-center justify-end text-[11px] font-bold text-slate-500 dark:text-slate-400 md:h-[40px]">
                 <span data-live-sync="finance-period-range">{{ $startDate->translatedFormat('d M Y') }} &ndash; {{ $endDate->translatedFormat('d M Y') }}</span>
             </div>
 
@@ -203,7 +203,7 @@
     <div id="filter-results-container" class="space-y-6">
 
         <!-- Executive KPI Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             
             <!-- Total Pendapatan Operasional (Omset) -->
             <div class="p-3.5 sm:p-4 bg-emerald-100 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 rounded-2xl shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] print-card flex flex-col justify-between">
@@ -373,47 +373,47 @@
                     3. Beban Operasional
                 </div>
 
-                <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 space-y-2">
-                    <div class="flex justify-between items-center text-slate-700 dark:text-slate-300">
-                        <span class="font-bold flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                            Operasional Toko (Petty Cash, Listrik, Bahan)
+                <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 space-y-2 tabular-nums">
+                    <div class="flex justify-between items-center gap-3 text-slate-700 dark:text-slate-300">
+                        <span class="font-bold flex items-center gap-1.5 min-w-0">
+                            <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                            <span>Operasional Toko (Petty Cash, Listrik, Bahan)</span>
                         </span>
-                        <span class="font-black text-rose-700 dark:text-rose-400">Rp {{ number_format($operationalExpense, 0, ',', '.') }}</span>
+                        <span class="font-black text-rose-700 dark:text-rose-400 shrink-0 whitespace-nowrap">Rp {{ number_format($operationalExpense, 0, ',', '.') }}</span>
                     </div>
                     @if($refundExpense > 0)
-                    <div class="flex justify-between items-center text-slate-700 dark:text-slate-300">
-                        <span class="font-bold flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                            Refund DP Order
+                    <div class="flex justify-between items-center gap-3 text-slate-700 dark:text-slate-300">
+                        <span class="font-bold flex items-center gap-1.5 min-w-0">
+                            <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                            <span>Refund DP Order</span>
                         </span>
-                        <span class="font-black text-rose-700 dark:text-rose-400">Rp {{ number_format($refundExpense, 0, ',', '.') }}</span>
+                        <span class="font-black text-rose-700 dark:text-rose-400 shrink-0 whitespace-nowrap">Rp {{ number_format($refundExpense, 0, ',', '.') }}</span>
                     </div>
                     @endif
                     @if($otherExpense > 0)
-                    <div class="flex justify-between items-center text-slate-500 dark:text-slate-400 text-[11px]">
+                    <div class="flex justify-between items-center gap-3 text-slate-500 dark:text-slate-400 text-[11px]">
                         <span>Kas Keluar Lainnya</span>
-                        <span class="font-semibold text-rose-700 dark:text-rose-400">Rp {{ number_format($otherExpense, 0, ',', '.') }}</span>
+                        <span class="font-semibold text-rose-700 dark:text-rose-400 shrink-0 whitespace-nowrap">Rp {{ number_format($otherExpense, 0, ',', '.') }}</span>
                     </div>
                     @endif
                 </div>
 
-                <div class="flex justify-between items-center px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-700 font-black text-rose-950 dark:text-rose-300">
+                <div class="flex justify-between items-center gap-3 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-700 font-black text-rose-950 dark:text-rose-300 tabular-nums">
                     <span>TOTAL BEBAN OPERASIONAL</span>
-                    <span class="text-sm">- Rp {{ number_format($totalOperatingExpense, 0, ',', '.') }}</span>
+                    <span class="text-sm shrink-0 whitespace-nowrap">- Rp {{ number_format($totalOperatingExpense, 0, ',', '.') }}</span>
                 </div>
             </div>
 
             <!-- Net Calculation Summary Box -->
             <div class="pt-2 border-t-2 border-slate-900 dark:border-slate-800">
-                <div class="p-4 rounded-xl border-2 border-black dark:border-slate-700 {{ $netRealProfit >= 0 ? 'bg-cyan-100 dark:bg-cyan-950/40' : 'bg-rose-100 dark:bg-rose-950/40' }} shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] flex justify-between items-center">
-                    <div>
+                <div class="p-3.5 sm:p-4 rounded-xl border-2 border-black dark:border-slate-700 {{ $netRealProfit >= 0 ? 'bg-cyan-100 dark:bg-cyan-950/40' : 'bg-rose-100 dark:bg-rose-950/40' }} shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] flex justify-between items-center gap-3">
+                    <div class="min-w-0">
                         <span class="text-[10px] font-black uppercase tracking-wider block text-slate-700 dark:text-slate-300">LABA KOTOR &minus; BEBAN OPERASIONAL</span>
                         <span class="text-sm font-black text-slate-900 dark:text-white">
                             {{ $netRealProfit >= 0 ? 'LABA BERSIH RIIL' : 'RUGI OPERASIONAL' }}
                         </span>
                     </div>
-                    <div class="text-xl font-black {{ $netRealProfit >= 0 ? 'text-emerald-950 dark:text-emerald-400' : 'text-rose-950 dark:text-rose-400' }}">
+                    <div class="text-lg sm:text-xl font-black shrink-0 whitespace-nowrap tabular-nums {{ $netRealProfit >= 0 ? 'text-emerald-950 dark:text-emerald-400' : 'text-rose-950 dark:text-rose-400' }}">
                         {{ $netRealProfit >= 0 ? '+' : '' }} Rp {{ number_format($netRealProfit, 0, ',', '.') }}
                     </div>
                 </div>
@@ -485,7 +485,52 @@
             </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <!-- Mobile Card View (< md) -->
+        <div class="md:hidden print:hidden space-y-3">
+            @foreach($branchComparison as $comp)
+            <div class="p-3.5 rounded-xl border-[1.5px] border-slate-800 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
+                    <div class="font-black text-slate-900 dark:text-white text-sm flex items-center gap-2 min-w-0">
+                        <span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 border border-slate-400 dark:border-slate-700 font-mono text-[10px] text-slate-900 dark:text-slate-200 shrink-0">
+                            {{ $comp['branch']->code }}
+                        </span>
+                        <span class="truncate">{{ $comp['branch']->clean_name }}</span>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="block text-[9px] font-black uppercase text-slate-500 dark:text-slate-400">Laba Bersih</span>
+                        <span class="font-black text-xs tabular-nums whitespace-nowrap {{ $comp['profit'] >= 0 ? 'text-cyan-900 dark:text-cyan-400' : 'text-rose-900 dark:text-rose-400' }}">
+                            {{ $comp['profit'] >= 0 ? '+' : '' }} Rp {{ number_format($comp['profit'], 0, ',', '.') }}
+                        </span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[11px] tabular-nums">
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">Omset</span>
+                        <span class="font-black text-emerald-800 dark:text-emerald-400">Rp {{ number_format($comp['revenue'], 0, ',', '.') }}</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">HPP / Modal</span>
+                        <span class="font-bold text-amber-800 dark:text-amber-400">Rp {{ number_format($comp['cogs'], 0, ',', '.') }}</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">Beban</span>
+                        <span class="font-bold text-rose-800 dark:text-rose-400">Rp {{ number_format($comp['expense'], 0, ',', '.') }}</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">Saldo Kas Laci</span>
+                        <span class="font-bold text-slate-900 dark:text-white">Rp {{ number_format($comp['cash_balance'], 0, ',', '.') }}</span>
+                    </div>
+                    <div class="col-span-2 pt-1.5 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Piutang Aktif</span>
+                        <span class="font-bold text-amber-900 dark:text-amber-400">Rp {{ number_format($comp['receivables'], 0, ',', '.') }}</span>
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+
+        <!-- Tablet, Desktop & Print Table (>= md) -->
+        <div class="hidden md:block print:block overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
                     <tr class="bg-slate-100 dark:bg-slate-900 border-b-2 border-slate-900 dark:border-slate-800 font-black text-slate-800 dark:text-slate-200 uppercase text-[11px]">
@@ -537,43 +582,106 @@
 
     <!-- Top Outstanding Receivables (Daftar Piutang yang Perlu Ditagih) -->
     <div class="neo-box p-4 sm:p-6 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-4 print-card">
-        <div class="flex items-center justify-between pb-3 border-b-2 border-slate-900 dark:border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-slate-900 dark:border-slate-800">
             <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-amber-300 flex items-center justify-center font-black text-slate-900">
+                <div class="w-8 h-8 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-amber-300 flex items-center justify-center font-black text-slate-900 shrink-0">
                     <x-icon name="alert-circle" class="w-4 h-4" />
                 </div>
-                <h2 class="text-base font-black text-slate-900 dark:text-white">Tagihan & Piutang Belum Lunas</h2>
+                <h2 class="text-sm sm:text-base font-black text-slate-900 dark:text-white">Tagihan & Piutang Belum Lunas</h2>
             </div>
-            <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full border border-slate-900 dark:border-slate-700 bg-amber-100 dark:bg-amber-950/50 text-amber-950 dark:text-amber-300">
+            <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full border border-slate-900 dark:border-slate-700 bg-amber-100 dark:bg-amber-950/50 text-amber-950 dark:text-amber-300 whitespace-nowrap tabular-nums">
                 Total Piutang: Rp {{ number_format($totalReceivables, 0, ',', '.') }}
             </span>
         </div>
 
         @if($topUnpaidOrders->count() > 0)
-        <div class="overflow-x-auto">
+        <!-- Mobile Card View (< md) -->
+        <div class="md:hidden print:hidden space-y-3">
+            @foreach($topUnpaidOrders as $unpaid)
+            <div class="p-3.5 rounded-xl border-[1.5px] border-slate-800 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-black text-sm text-slate-900 dark:text-white leading-snug">{{ $unpaid->customer_name }}</div>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                            <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ $unpaid->order_number }}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-[9px] font-bold text-slate-900 dark:text-slate-200">
+                                {{ $unpaid->branch->code }}
+                            </span>
+                        </div>
+                        @if($unpaid->customer_phone)
+                        <div class="text-[11px] text-slate-600 dark:text-slate-400 font-semibold mt-0.5">{{ $unpaid->customer_phone }}</div>
+                        @endif
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="block text-[9px] font-black uppercase text-rose-700/80 dark:text-rose-400/80">Sisa Tagihan</span>
+                        <span class="font-black text-sm text-rose-700 dark:text-rose-400 tabular-nums whitespace-nowrap">
+                            Rp {{ number_format($unpaid->remaining_amount, 0, ',', '.') }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
+                    <div class="font-bold text-xs text-slate-900 dark:text-white leading-snug">
+                        {{ $unpaid->designJob ? $unpaid->designJob->title : 'Pesanan Ritel POS' }}
+                    </div>
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
+                        Status: {{ $unpaid->status_label }}
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <div class="text-[11px] tabular-nums space-y-0.5">
+                        <div class="text-slate-600 dark:text-slate-400">
+                            Total: <span class="font-bold text-slate-900 dark:text-white">Rp {{ number_format($unpaid->total_amount, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="text-slate-600 dark:text-slate-400">
+                            Dibayar: <span class="font-bold text-emerald-700 dark:text-emerald-400">Rp {{ number_format($unpaid->paid_amount, 0, ',', '.') }}</span>
+                        </div>
+                    </div>
+                    <div class="no-print flex items-center gap-1.5 shrink-0">
+                        <a href="{{ route('orders.show', $unpaid->id) }}"
+                           class="h-8 px-2.5 rounded-lg border border-slate-800 dark:border-slate-700 bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-[11px] font-black inline-flex items-center justify-center gap-1.5 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                            <x-icon name="eye" class="w-3.5 h-3.5 shrink-0" />
+                            <span>Detail</span>
+                        </a>
+                        <a href="{{ route('orders.invoice', $unpaid->id) }}"
+                           target="_blank"
+                           title="Cetak Invoice Formal A4"
+                           aria-label="Cetak Invoice"
+                           class="w-8 h-8 rounded-lg border border-slate-800 dark:border-slate-700 bg-amber-300 hover:bg-amber-400 text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] flex items-center justify-center transition-all cursor-pointer">
+                            <x-icon name="file-text" class="w-3.5 h-3.5 text-slate-950" />
+                        </a>
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+
+        <!-- Tablet, Desktop & Print Table (>= md) -->
+        <div class="hidden md:block print:block overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
                     <tr class="bg-slate-100 dark:bg-slate-900 border-b-2 border-slate-900 dark:border-slate-800 font-black text-slate-800 dark:text-slate-200 uppercase text-[11px]">
-                        <th class="py-3 px-4">No. Order & Customer</th>
-                        <th class="py-3 px-4">Cabang</th>
-                        <th class="py-3 px-4">Pesanan</th>
-                        <th class="py-3 px-4 text-right">Total Biaya</th>
-                        <th class="py-3 px-4 text-right">Telah Dibayar</th>
-                        <th class="py-3 px-4 text-right">Sisa Tagihan</th>
-                        <th class="no-print py-3 px-4 text-center">Aksi / Tagih</th>
+                        <th class="py-3 px-4 min-w-[175px] whitespace-nowrap">No. Order & Customer</th>
+                        <th class="py-3 px-4 whitespace-nowrap">Cabang</th>
+                        <th class="py-3 px-4 min-w-[170px]">Pesanan</th>
+                        <th class="py-3 px-4 text-right whitespace-nowrap">Total Biaya</th>
+                        <th class="py-3 px-4 text-right whitespace-nowrap">Telah Dibayar</th>
+                        <th class="py-3 px-4 text-right whitespace-nowrap">Sisa Tagihan</th>
+                        <th class="no-print py-3 px-4 text-center whitespace-nowrap">Aksi / Tagih</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200 dark:divide-slate-800 font-medium">
                     @foreach($topUnpaidOrders as $unpaid)
                     <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                        <td class="py-3 px-4">
+                        <td class="py-3 px-4 min-w-[175px]">
                             <div class="font-black text-slate-900 dark:text-white">{{ $unpaid->customer_name }}</div>
-                            <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400">{{ $unpaid->order_number }}</div>
+                            <div class="text-[10px] font-mono whitespace-nowrap text-slate-500 dark:text-slate-400">{{ $unpaid->order_number }}</div>
                             @if($unpaid->customer_phone)
-                            <div class="text-[10px] text-slate-600 dark:text-slate-400 font-semibold">{{ $unpaid->customer_phone }}</div>
+                            <div class="text-[10px] text-slate-600 dark:text-slate-400 font-semibold whitespace-nowrap">{{ $unpaid->customer_phone }}</div>
                             @endif
                         </td>
-                        <td class="py-3 px-4">
+                        <td class="py-3 px-4 whitespace-nowrap">
                             <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-[10px] font-bold text-slate-900 dark:text-slate-200">
                                 {{ $unpaid->branch->code }}
                             </span>
@@ -586,13 +694,13 @@
                                 Status: {{ $unpaid->status_label }}
                             </span>
                         </td>
-                        <td class="py-3 px-4 text-right font-bold text-slate-800 dark:text-white">
+                        <td class="py-3 px-4 text-right font-bold text-slate-800 dark:text-white whitespace-nowrap tabular-nums">
                             Rp {{ number_format($unpaid->total_amount, 0, ',', '.') }}
                         </td>
-                        <td class="py-3 px-4 text-right font-bold text-emerald-700 dark:text-emerald-400">
+                        <td class="py-3 px-4 text-right font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap tabular-nums">
                             Rp {{ number_format($unpaid->paid_amount, 0, ',', '.') }}
                         </td>
-                        <td class="py-3 px-4 text-right font-black text-rose-700 dark:text-rose-400">
+                        <td class="py-3 px-4 text-right font-black text-rose-700 dark:text-rose-400 whitespace-nowrap tabular-nums">
                             Rp {{ number_format($unpaid->remaining_amount, 0, ',', '.') }}
                         </td>
                         <td class="no-print py-3 px-4 text-center">

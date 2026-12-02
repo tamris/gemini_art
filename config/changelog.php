@@ -11,9 +11,31 @@ return [
     | baru. Format tanggal otomatis ditampilkan sebagai dd/mm/yyyy.
     |
     */
-    'version' => '1.1.0',
+    'version' => '1.1.1',
 
     'releases' => [
+        [
+            'version' => '1.1.1',
+            'date' => '2026-12-03',
+            'items' => [
+                [
+                    'title' => 'Atur Menu Sidebar & Mode Ringkas',
+                    'description' => 'Sembunyikan menu yang jarang dipakai lewat ikon pengaturan di bawah sidebar; tersimpan khusus per akun di HP maupun laptop.',
+                ],
+                [
+                    'title' => 'Mini Sidebar (Mode Ikon)',
+                    'description' => 'Ciutkan sidebar di layar monitor atau tablet lewat tombol menu (atau Ctrl+B) agar ruang kerja lebih lega.',
+                ],
+                [
+                    'title' => 'Tampilan HP & Tablet Lebih Rapi',
+                    'description' => 'Daftar Order, Buku Kas, dan Piutang kini tampil dalam kartu ringkas di HP, serta perbaikan kontras unggah file di mode gelap.',
+                ],
+                [
+                    'title' => 'Auto-Assign Desainer & Konfirmasi Logout',
+                    'description' => 'Order buatan desainer otomatis terhubung ke akun sendiri, dan tombol keluar kini dilengkapi konfirmasi agar tidak salah tekan.',
+                ],
+            ],
+        ],
         [
             'version' => '1.1.0',
             'date' => '2026-12-02',

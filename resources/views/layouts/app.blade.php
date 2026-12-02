@@ -21,11 +21,14 @@
                 document.documentElement.classList.remove('dark');
                 document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
             }
+            if (localStorage.getItem('sidebar_collapsed') === '1') {
+                document.documentElement.classList.add('sidebar-collapsed', 'sidebar-no-anim');
+            }
         })();
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F8FAFC] dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100 font-sans min-h-screen flex antialiased selection:bg-amber-300 selection:text-black transition-colors duration-150">
+<body class="bg-[#F8FAFC] dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100 font-sans min-h-dvh flex antialiased selection:bg-amber-300 selection:text-black transition-colors duration-150">
 
     <!-- Mobile Sidebar Backdrop Overlay -->
     <div id="sidebar-backdrop" 
@@ -34,15 +37,15 @@
 
     <!-- Left Sidebar (Soft Neo-Brutalism) -->
     <aside id="main-sidebar" 
-           class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-white dark:bg-[#0c1222] border-r-[1.5px] border-slate-800 dark:border-slate-800 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+           class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] h-dvh overflow-y-auto bg-white dark:bg-[#0c1222] border-r-[1.5px] border-slate-800 dark:border-slate-800 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
         
         <!-- Top: Brand Header -->
-        <div class="h-20 px-5 border-b-[1.5px] border-slate-800 dark:border-slate-800 bg-white dark:bg-[#0c1222] flex items-center justify-between">
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-3 group text-decoration-none">
-                <div class="w-11 h-11 bg-amber-200 border-[1.5px] border-slate-800 dark:border-slate-500 rounded-xl shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] flex items-center justify-center font-black text-xl group-hover:translate-x-[1px] group-hover:translate-y-[1px] transition-transform text-slate-900">
+        <div data-sidebar-brand class="h-20 px-5 border-b-[1.5px] border-slate-800 dark:border-slate-800 bg-white dark:bg-[#0c1222] flex items-center justify-between shrink-0">
+            <a href="{{ route('dashboard') }}" title="Gemini Art — Dashboard" class="flex items-center gap-3 group text-decoration-none">
+                <div class="w-11 h-11 bg-amber-200 border-[1.5px] border-slate-800 dark:border-slate-500 rounded-xl shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] flex items-center justify-center font-black text-xl group-hover:translate-x-[1px] group-hover:translate-y-[1px] transition-transform text-slate-900 shrink-0">
                     GA
                 </div>
-                <div>
+                <div data-sidebar-text>
                     <div class="flex items-center gap-1.5">
                         <span class="font-black text-lg tracking-tight text-slate-900 dark:text-white">GEMINI ART</span>
                     </div>
@@ -61,131 +64,182 @@
         </div>
 
         <!-- Middle: Navigation Menus -->
-        <div class="flex-1 overflow-y-auto p-4 space-y-6">
+        @php
+            $navUser = Auth::user();
+            $sidebarOrderCount = $navUser->isOwner()
+                ? \App\Models\Order::count()
+                : \App\Models\Order::where('branch_id', $navUser->branch_id)->count();
+            $sidebarOrderLabel = $navUser->isOwner() ? 'Semua Order' : 'Order Cabang';
+
+            $visOrders = $navUser->isSidebarMenuVisible('orders');
+            $visCreateDesign = $navUser->isSidebarMenuVisible('create_design');
+            $visPos = $navUser->isSidebarMenuVisible('pos');
+            $visWorkdesk = $navUser->isSidebarMenuVisible('workdesk');
+            $visCash = $navUser->isSidebarMenuVisible('cash');
+            $visFinance = $navUser->isOwner() && $navUser->isSidebarMenuVisible('reports_finance');
+            $visArchive = $navUser->isSidebarMenuVisible('archive');
+            $visBranches = $navUser->isOwner() && $navUser->isSidebarMenuVisible('branches');
+            $visUsers = $navUser->isOwner() && $navUser->isSidebarMenuVisible('users');
+
+            $showGroupOps = $visCreateDesign || $visPos || $visWorkdesk;
+            $showGroupFinance = $visCash || $visFinance || $visArchive;
+            $showGroupAdmin = $visBranches || $visUsers;
+        @endphp
+        <div data-sidebar-nav class="flex-1 overflow-y-auto p-4 space-y-6">
             
             <!-- Group 1: Ringkasan & Order -->
-            <div class="space-y-1.5">
-                <div class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <div data-sidebar-group="main" class="space-y-1.5">
+                <div data-sidebar-group-title class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
                     Menu Utama
                 </div>
 
                 <!-- Dashboard -->
                 <a href="{{ route('dashboard') }}" 
+                   data-sidebar-link
+                   data-sidebar-menu-key="dashboard"
+                   title="Dashboard"
                    class="group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('dashboard') ? 'bg-amber-300 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
                     <div class="w-7 h-7 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 flex items-center justify-center text-slate-900 shrink-0 transition-transform group-hover:scale-105 {{ request()->routeIs('dashboard') ? 'bg-white keep-white dark:border-slate-500 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#334155]' : 'bg-amber-100 dark:bg-slate-800 dark:text-slate-400 group-hover:dark:text-amber-400 group-hover:dark:border-amber-400/50' }}">
                         <x-icon name="layout-dashboard" class="w-4 h-4" />
                     </div>
-                    <span>Dashboard</span>
+                    <span data-sidebar-text>Dashboard</span>
                 </a>
 
                 <!-- Semua Order / Order Cabang -->
                 <a href="{{ route('orders.index') }}" 
-                   class="group flex items-center justify-between px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('orders.index') || request()->routeIs('orders.show') ? 'bg-amber-300 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
+                   data-sidebar-link
+                   data-sidebar-menu-key="orders"
+                   title="{{ $sidebarOrderLabel }} ({{ $sidebarOrderCount }})"
+                   class="{{ $visOrders ? '' : 'hidden' }} group flex items-center justify-between px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('orders.index') || request()->routeIs('orders.show') ? 'bg-amber-300 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
                     <div class="flex items-center gap-3">
                         <div class="w-7 h-7 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 flex items-center justify-center text-slate-900 shrink-0 transition-transform group-hover:scale-105 {{ request()->routeIs('orders.index') || request()->routeIs('orders.show') ? 'bg-white keep-white dark:border-slate-500 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#334155]' : 'bg-amber-100 dark:bg-slate-800 dark:text-slate-400 group-hover:dark:text-amber-400 group-hover:dark:border-amber-400/50' }}">
                             <x-icon name="clipboard-list" class="w-4 h-4" />
                         </div>
-                        <span>{{ Auth::user()->isOwner() ? 'Semua Order' : 'Order Cabang' }}</span>
+                        <span data-sidebar-text>{{ $sidebarOrderLabel }}</span>
                     </div>
-                    <span class="text-[10px] font-extrabold bg-white dark:bg-slate-800 border border-slate-400 dark:border-slate-500 px-1.5 py-0.2 rounded shadow-[1px_1px_0px_0px_#e2e8f0] dark:shadow-[1px_1px_0px_0px_#334155] text-slate-900 dark:text-slate-200">
-                        {{ Auth::user()->isOwner() ? \App\Models\Order::count() : \App\Models\Order::where('branch_id', Auth::user()->branch_id)->count() }}
+                    <span data-sidebar-badge class="text-[10px] font-extrabold bg-white dark:bg-slate-800 border border-slate-400 dark:border-slate-500 px-1.5 py-0.2 rounded shadow-[1px_1px_0px_0px_#e2e8f0] dark:shadow-[1px_1px_0px_0px_#334155] text-slate-900 dark:text-slate-200">
+                        {{ $sidebarOrderCount }}
                     </span>
                 </a>
             </div>
 
             <!-- Group 2: Operasional Kasir & Workdesk -->
-            <div class="space-y-1.5">
-                <div class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <div data-sidebar-group="ops" class="{{ $showGroupOps ? '' : 'hidden' }} space-y-1.5">
+                <div data-sidebar-group-title class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
                     Operasional & Kasir
                 </div>
 
                 <!-- Order Desain Baru -->
                 <a href="{{ route('orders.create-design') }}" 
-                   class="group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('orders.create-design') ? 'bg-sky-300 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
+                   data-sidebar-link
+                   data-sidebar-menu-key="create_design"
+                   title="Order Desain Baru"
+                   class="{{ $visCreateDesign ? '' : 'hidden' }} group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('orders.create-design') ? 'bg-sky-300 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
                     <div class="w-7 h-7 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 flex items-center justify-center text-slate-900 shrink-0 transition-transform group-hover:scale-105 {{ request()->routeIs('orders.create-design') ? 'bg-white keep-white dark:border-slate-500 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#334155]' : 'bg-sky-200 dark:bg-slate-800 dark:text-slate-400 group-hover:dark:text-sky-400 group-hover:dark:border-sky-400/50' }}">
                         <x-icon name="palette" class="w-4 h-4" />
                     </div>
-                    <span>Order Desain Baru</span>
+                    <span data-sidebar-text>Order Desain Baru</span>
                 </a>
 
                 <!-- Kasir POS Ritel -->
                 <a href="{{ route('pos.index') }}" 
-                   class="group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('pos.*') ? 'bg-emerald-300 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
+                   data-sidebar-link
+                   data-sidebar-menu-key="pos"
+                   title="Kasir POS"
+                   class="{{ $visPos ? '' : 'hidden' }} group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('pos.*') ? 'bg-emerald-300 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
                     <div class="w-7 h-7 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 flex items-center justify-center text-slate-900 shrink-0 transition-transform group-hover:scale-105 {{ request()->routeIs('pos.*') ? 'bg-white keep-white dark:border-slate-500 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#334155]' : 'bg-emerald-200 dark:bg-slate-800 dark:text-slate-400 group-hover:dark:text-emerald-400 group-hover:dark:border-emerald-400/50' }}">
                         <x-icon name="shopping-cart" class="w-4 h-4" />
                     </div>
-                    <span>Kasir POS</span>
+                    <span data-sidebar-text>Kasir POS</span>
                 </a>
 
                 <!-- Workdesk Desainer -->
                 <a href="{{ route('workdesk.index') }}" 
-                   class="group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('workdesk.*') ? 'bg-blue-300 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
+                   data-sidebar-link
+                   data-sidebar-menu-key="workdesk"
+                   title="Workdesk Desainer"
+                   class="{{ $visWorkdesk ? '' : 'hidden' }} group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('workdesk.*') ? 'bg-blue-300 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
                     <div class="w-7 h-7 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 flex items-center justify-center text-slate-900 shrink-0 transition-transform group-hover:scale-105 {{ request()->routeIs('workdesk.*') ? 'bg-white keep-white dark:border-slate-500 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#334155]' : 'bg-blue-200 dark:bg-slate-800 dark:text-slate-400 group-hover:dark:text-blue-400 group-hover:dark:border-blue-400/50' }}">
                         <x-icon name="layers" class="w-4 h-4" />
                     </div>
-                    <span>Workdesk Desainer</span>
+                    <span data-sidebar-text>Workdesk Desainer</span>
                 </a>
             </div>
 
             <!-- Group 3: Finansial & Arsip Cloud -->
-            <div class="space-y-1.5">
-                <div class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <div data-sidebar-group="finance" class="{{ $showGroupFinance ? '' : 'hidden' }} space-y-1.5">
+                <div data-sidebar-group-title class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
                     Keuangan & Arsip
                 </div>
 
                 <!-- Buku Kas & Mutasi -->
                 <a href="{{ route('cash.index') }}" 
-                   class="group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('cash.*') ? 'bg-purple-300 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
+                   data-sidebar-link
+                   data-sidebar-menu-key="cash"
+                   title="Buku Kas & Mutasi"
+                   class="{{ $visCash ? '' : 'hidden' }} group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('cash.*') ? 'bg-purple-300 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
                     <div class="w-7 h-7 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 flex items-center justify-center text-slate-900 shrink-0 transition-transform group-hover:scale-105 {{ request()->routeIs('cash.*') ? 'bg-white keep-white dark:border-slate-500 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#334155]' : 'bg-purple-200 dark:bg-slate-800 dark:text-slate-400 group-hover:dark:text-purple-400 group-hover:dark:border-purple-400/50' }}">
                         <x-icon name="wallet" class="w-4 h-4" />
                     </div>
-                    <span>Buku Kas & Mutasi</span>
+                    <span data-sidebar-text>Buku Kas & Mutasi</span>
                 </a>
 
                 <!-- Laporan Keuangan (Khusus Owner) -->
-                @if(Auth::user()->isOwner())
+                @if($navUser->isOwner())
                 <a href="{{ route('reports.finance') }}" 
-                   class="group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('reports.finance*') ? 'bg-emerald-300 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
+                   data-sidebar-link
+                   data-sidebar-menu-key="reports_finance"
+                   title="Laporan Keuangan"
+                   class="{{ $visFinance ? '' : 'hidden' }} group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('reports.finance*') ? 'bg-emerald-300 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
                     <div class="w-7 h-7 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 flex items-center justify-center text-slate-900 shrink-0 transition-transform group-hover:scale-105 {{ request()->routeIs('reports.finance*') ? 'bg-white keep-white dark:border-slate-500 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#334155]' : 'bg-emerald-200 dark:bg-slate-800 dark:text-slate-400 group-hover:dark:text-emerald-400 group-hover:dark:border-emerald-400/50' }}">
                         <x-icon name="bar-chart-3" class="w-4 h-4" />
                     </div>
-                    <span>Laporan Keuangan</span>
+                    <span data-sidebar-text>Laporan Keuangan</span>
                 </a>
                 @endif
 
                 <!-- Arsip Cloud (S3/R2) -->
                 <a href="{{ route('archive.index') }}" 
-                   class="group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('archive.*') ? 'bg-yellow-200 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
+                   data-sidebar-link
+                   data-sidebar-menu-key="archive"
+                   title="Arsip Cloud"
+                   class="{{ $visArchive ? '' : 'hidden' }} group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('archive.*') ? 'bg-yellow-200 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
                     <div class="w-7 h-7 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 flex items-center justify-center text-slate-900 shrink-0 transition-transform group-hover:scale-105 {{ request()->routeIs('archive.*') ? 'bg-white keep-white dark:border-slate-500 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#334155]' : 'bg-amber-200 dark:bg-slate-800 dark:text-slate-400 group-hover:dark:text-amber-400 group-hover:dark:border-amber-400/50' }}">
                         <x-icon name="archive" class="w-4 h-4" />
                     </div>
-                    <span>Arsip Cloud</span>
+                    <span data-sidebar-text>Arsip Cloud</span>
                 </a>
             </div>
 
             <!-- Group 4: Administrasi & Cabang (Khusus Owner) -->
-            @if(Auth::user()->isOwner())
-            <div class="space-y-1.5 pt-1">
-                <div class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            @if($navUser->isOwner())
+            <div data-sidebar-group="admin" class="{{ $showGroupAdmin ? '' : 'hidden' }} space-y-1.5 pt-1">
+                <div data-sidebar-group-title class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
                     Administrasi & Cabang
                 </div>
 
                 <!-- Kelola Cabang -->
                 <a href="{{ route('branches.index') }}" 
-                   class="group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('branches.*') ? 'bg-rose-300 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
+                   data-sidebar-link
+                   data-sidebar-menu-key="branches"
+                   title="Kelola Cabang"
+                   class="{{ $visBranches ? '' : 'hidden' }} group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('branches.*') ? 'bg-rose-300 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
                     <div class="w-7 h-7 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 flex items-center justify-center text-slate-900 shrink-0 transition-transform group-hover:scale-105 {{ request()->routeIs('branches.*') ? 'bg-white keep-white dark:border-slate-500 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#334155]' : 'bg-rose-200 dark:bg-slate-800 dark:text-slate-400 group-hover:dark:text-rose-400 group-hover:dark:border-rose-400/50' }}">
                         <x-icon name="building-2" class="w-4 h-4" />
                     </div>
-                    <span>Kelola Cabang</span>
+                    <span data-sidebar-text>Kelola Cabang</span>
                 </a>
 
                 <!-- Kelola Staf / Karyawan -->
                 <a href="{{ route('users.index') }}" 
-                   class="group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('users.*') ? 'bg-indigo-300 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
+                   data-sidebar-link
+                   data-sidebar-menu-key="users"
+                   title="Kelola Staf"
+                   class="{{ $visUsers ? '' : 'hidden' }} group flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black border-[1.5px] transition-all {{ request()->routeIs('users.*') ? 'bg-indigo-300 border-slate-800 dark:border-slate-500 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-slate-900' : 'border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white' }}">
                     <div class="w-7 h-7 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 flex items-center justify-center text-slate-900 shrink-0 transition-transform group-hover:scale-105 {{ request()->routeIs('users.*') ? 'bg-white keep-white dark:border-slate-500 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#334155]' : 'bg-indigo-200 dark:bg-slate-800 dark:text-slate-400 group-hover:dark:text-indigo-400 group-hover:dark:border-indigo-400/50' }}">
                         <x-icon name="users" class="w-4 h-4" />
                     </div>
-                    <span>Kelola Staf</span>
+                    <span data-sidebar-text>Kelola Staf</span>
                 </a>
             </div>
             @endif
@@ -193,7 +247,7 @@
         </div>
 
         <!-- Bottom: Realtime Branch Drawer Widget & User Account Card -->
-        <div class="p-4 border-t-[1.5px] border-slate-800 dark:border-slate-800 bg-slate-50 dark:bg-[#0c1222] space-y-3">
+        <div data-sidebar-footer class="p-4 border-t-[1.5px] border-slate-800 dark:border-slate-800 bg-slate-50 dark:bg-[#0c1222] space-y-3 shrink-0">
             
             <!-- Realtime Branch Drawer Widget -->
             @php
@@ -207,52 +261,60 @@
                     $branchLabel = $user->branch ? ($user->branch->code . ' - ' . $user->branch->name) : 'CABANG';
                 }
             @endphp
-            <div class="p-3 bg-white dark:bg-[#0c1222] border-[1.5px] border-slate-800 dark:border-slate-500 rounded-xl shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-xs">
-                <div class="flex items-center justify-between mb-1">
-                    <span class="text-[9px] font-black uppercase text-slate-500 dark:text-slate-400 truncate max-w-[130px]">
-                        {{ $branchLabel }}
-                    </span>
-                    <span class="w-2 h-2 rounded-full {{ $isOwner ? 'bg-purple-600' : 'bg-emerald-500' }}"></span>
+            <div data-sidebar-cash-card
+                 title="Saldo Kas Laci ({{ $branchLabel }}): Rp {{ number_format($activeBalance, 0, ',', '.') }}"
+                 class="p-3 bg-white dark:bg-[#0c1222] border-[1.5px] border-slate-800 dark:border-slate-500 rounded-xl shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] text-xs">
+                <div data-sidebar-cash-expanded>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[9px] font-black uppercase text-slate-500 dark:text-slate-400 truncate max-w-[130px]">
+                            {{ $branchLabel }}
+                        </span>
+                        <span class="w-2 h-2 rounded-full {{ $isOwner ? 'bg-purple-600' : 'bg-emerald-500' }}"></span>
+                    </div>
+                    <div class="text-[10px] text-slate-600 dark:text-slate-400 font-bold flex items-center gap-1.5">
+                        <x-icon name="coins" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                        Saldo Kas Laci:
+                    </div>
+                    <div class="text-sm font-black text-slate-900 dark:text-white">
+                        Rp {{ number_format($activeBalance, 0, ',', '.') }}
+                    </div>
                 </div>
-                <div class="text-[10px] text-slate-600 dark:text-slate-400 font-bold flex items-center gap-1.5">
-                    <x-icon name="coins" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                    Saldo Kas Laci:
-                </div>
-                <div class="text-sm font-black text-slate-900 dark:text-white">
-                    Rp {{ number_format($activeBalance, 0, ',', '.') }}
+                <div data-sidebar-cash-mini class="hidden relative items-center justify-center">
+                    <x-icon name="coins" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                    <span class="absolute -top-1 -right-1 w-2 h-2 rounded-full {{ $isOwner ? 'bg-purple-500' : 'bg-emerald-500' }}"></span>
                 </div>
             </div>
 
             <!-- User Info Pill & Quick Switch / Logout -->
-            <div class="p-2.5 bg-white dark:bg-[#0c1222] border-[1.5px] border-slate-800 dark:border-slate-500 rounded-xl shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] flex items-center justify-between gap-2">
+            <div data-sidebar-user-card class="p-2.5 bg-white dark:bg-[#0c1222] border-[1.5px] border-slate-800 dark:border-slate-500 rounded-xl shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#334155] flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-8 h-8 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-500 bg-amber-200 flex items-center justify-center font-black text-xs shrink-0 text-slate-900">
+                    <div title="{{ $user->name }} ({{ ucfirst($user->role) }})" class="w-8 h-8 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-500 bg-amber-200 flex items-center justify-center font-black text-xs shrink-0 text-slate-900">
                         {{ substr($user->name, 0, 2) }}
                     </div>
-                    <div class="min-w-0">
+                    <div data-sidebar-text class="min-w-0">
                         <div class="text-xs font-black text-slate-900 dark:text-white truncate leading-tight">{{ $user->name }}</div>
                         <div class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">{{ $user->role }}</div>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <!-- Switch button -->
-                    <!-- <button type="button" 
-                            onclick="document.getElementById('quick-switch-modal').showModal()"
-                            title="Ganti Akun Role"
-                            class="p-1.5 bg-amber-300 hover:bg-amber-400 border border-slate-800 dark:border-slate-500 rounded-lg text-slate-900 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#334155] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer">
-                        <x-icon name="refresh-cw" class="w-3.5 h-3.5" />
-                    </button> -->
+                <div data-sidebar-user-actions class="flex items-center gap-1.5 shrink-0">
+                    <!-- Sidebar Menu Settings Trigger -->
+                    <button type="button"
+                            onclick="openSidebarSettingsModal()"
+                            title="Atur Menu Sidebar"
+                            aria-label="Atur Menu Sidebar"
+                            class="p-1.5 bg-slate-100 hover:bg-amber-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-500 dark:text-slate-300 border border-slate-800 rounded-lg text-slate-800 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#334155] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer transition-colors">
+                        <x-icon name="settings" class="w-3.5 h-3.5" />
+                    </button>
 
-                    <!-- Logout button -->
-                    <form method="POST" action="{{ route('logout') }}" class="inline">
-                        @csrf
-                        <button type="submit" 
-                                title="Keluar"
-                                class="p-1.5 bg-rose-200 hover:bg-rose-300 dark:bg-rose-500/20 dark:hover:bg-rose-500/30 dark:border-slate-500 dark:text-rose-300 border border-slate-800 rounded-lg text-slate-900 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#334155] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer">
-                            <x-icon name="log-out" class="w-3.5 h-3.5" />
-                        </button>
-                    </form>
+                    <!-- Logout button (opens confirmation modal) -->
+                    <button type="button" 
+                            onclick="document.getElementById('logout-confirm-modal').showModal()"
+                            title="Keluar"
+                            aria-label="Keluar dari akun"
+                            class="p-1.5 bg-rose-200 hover:bg-rose-300 dark:bg-rose-500/20 dark:hover:bg-rose-500/30 dark:border-slate-500 dark:text-rose-300 border border-slate-800 rounded-lg text-slate-900 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#334155] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer transition-colors">
+                        <x-icon name="log-out" class="w-3.5 h-3.5" />
+                    </button>
                 </div>
             </div>
 
@@ -260,19 +322,23 @@
 
     </aside>
 
-    <!-- Main Content Wrapper (Shifted right by w-72 on desktop) -->
-    <div class="flex-1 lg:pl-72 flex flex-col min-h-screen min-w-0">
+    <!-- Main Content Wrapper (Shifted right by w-72 on desktop; expands to 100% when sidebar collapsed) -->
+    <div id="main-content-wrapper" class="flex-1 lg:pl-72 flex flex-col min-h-screen min-w-0 transition-[padding] duration-200 ease-in-out">
         
         <!-- Top Minimal Utility Bar -->
         <header class="h-16 sm:h-20 bg-white dark:bg-[#0c1222] border-b-[1.5px] border-slate-800 dark:border-slate-800 sticky top-0 z-30 px-3.5 sm:px-6 lg:px-8 flex items-center justify-between transition-colors duration-150">
             
-            <!-- Left: Mobile Toggle & Page Title -->
+            <!-- Left: Universal Sidebar Toggle (Mobile Drawer & Desktop Collapse) + Page Title -->
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <button type="button" 
+                        id="sidebar-toggle-btn"
                         onclick="toggleSidebar()" 
-                        aria-label="Buka Menu"
-                        class="lg:hidden p-2 rounded-xl border-[1.5px] border-slate-800 dark:border-slate-500 bg-amber-300 hover:bg-amber-400 dark:text-slate-950 active:translate-x-[1px] active:translate-y-[1px] shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#334155] cursor-pointer shrink-0">
-                    <x-icon name="menu" class="w-4 h-4 sm:w-5 sm:h-5 text-slate-900" stroke-width="2.5" />
+                        aria-label="Tampilkan / Sembunyikan Menu"
+                        aria-controls="main-sidebar"
+                        aria-expanded="true"
+                        title="Tampilkan / Sembunyikan Sidebar (Ctrl+B)"
+                        class="p-2 rounded-xl border-[1.5px] border-slate-800 dark:border-slate-500 bg-amber-300 hover:bg-amber-400 lg:bg-slate-100 lg:hover:bg-amber-200 dark:lg:bg-slate-800 dark:lg:hover:bg-slate-700 active:translate-x-[1px] active:translate-y-[1px] shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#334155] cursor-pointer shrink-0 transition-colors">
+                    <x-icon name="menu" class="w-4 h-4 sm:w-5 sm:h-5 text-slate-900 dark:lg:text-slate-200" stroke-width="2.5" />
                 </button>
 
                 <div class="min-w-0">
@@ -453,35 +519,71 @@
     <!-- Global What's New / Release Notes Modal -->
     <x-whats-new-modal />
 
+    <!-- Global Sidebar Menu Preferences Modal -->
+    <x-sidebar-settings-modal />
+
+    <!-- Global Logout Confirmation Modal -->
+    <dialog id="logout-confirm-modal" closedby="any" class="p-0 bg-transparent max-w-sm w-full m-auto border-none outline-none overflow-visible">
+        <div class="neo-box p-5 bg-white dark:bg-[#0c1222] w-full mx-auto shadow-[4px_4px_0px_0px_#0f172a] dark:shadow-[4px_4px_0px_0px_#000000] rounded-2xl border-2 border-slate-900 dark:border-slate-700 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/50 border-[1.5px] border-rose-500/70 flex items-center justify-center text-rose-700 dark:text-rose-400 shrink-0">
+                    <x-icon name="log-out" class="w-5 h-5" />
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h3 class="font-black text-base text-slate-900 dark:text-white leading-tight">Keluar dari Akun?</h3>
+                    <p class="text-xs font-medium text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                        Anda sedang masuk sebagai <strong class="text-slate-900 dark:text-slate-200">{{ Auth::user()->name }}</strong>. Yakin ingin mengakhiri sesi sekarang?
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <button type="button"
+                        onclick="document.getElementById('logout-confirm-modal').close()"
+                        class="h-9 rounded-xl border-[1.5px] border-slate-300 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold cursor-pointer transition-colors">
+                    Batal
+                </button>
+                <form method="POST" action="{{ route('logout') }}" class="w-full">
+                    @csrf
+                    <button type="submit"
+                            class="w-full h-9 rounded-xl border-[1.5px] border-slate-900 dark:border-rose-500/70 bg-rose-400 hover:bg-rose-500 dark:bg-rose-600 dark:hover:bg-rose-500 text-slate-950 dark:text-white text-xs font-black inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                        <x-icon name="log-out" class="w-3.5 h-3.5" />
+                        <span>Ya, Keluar</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </dialog>
+
     <!-- Global File Preview Modal (Soft Neo-Brutalism Lightbox) -->
     <dialog id="file-preview-modal" closedby="any" class="p-0 bg-transparent max-w-4xl w-full m-auto border-none outline-none overflow-visible">
-        <div class="neo-box p-5 bg-white dark:bg-[#0c1222] w-full mx-auto shadow-[6px_6px_0px_0px_#0f172a] dark:shadow-[6px_6px_0px_0px_#000000] rounded-2xl border-2 border-slate-900 dark:border-slate-700 overflow-hidden flex flex-col max-h-[90vh]">
+        <div class="neo-box p-4 sm:p-5 bg-white dark:bg-[#0c1222] w-full mx-auto shadow-[6px_6px_0px_0px_#0f172a] dark:shadow-[6px_6px_0px_0px_#000000] rounded-2xl border-2 border-slate-900 dark:border-slate-700 overflow-hidden flex flex-col max-h-[88dvh] sm:max-h-[90vh]">
             
             <!-- Modal Header -->
-            <div class="flex items-center justify-between pb-3.5 border-b-2 border-slate-900 dark:border-slate-800 gap-3 shrink-0">
-                <div class="flex items-center gap-2.5 min-w-0">
+            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between pb-3 sm:pb-3.5 border-b-2 border-slate-900 dark:border-slate-800 gap-2.5 sm:gap-3 shrink-0">
+                <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
                     <span id="preview-badge" class="text-[10px] font-black uppercase px-2 py-0.5 rounded border border-slate-900 bg-amber-200 shrink-0 text-slate-900">
                         File Arsip
                     </span>
                     <div class="min-w-0">
-                        <h3 id="preview-filename" class="font-black font-mono text-sm sm:text-base text-slate-900 dark:text-white truncate">
+                        <h3 id="preview-filename" class="font-black font-mono text-xs sm:text-base text-slate-900 dark:text-white truncate">
                             filename.ext
                         </h3>
-                        <span id="preview-filesize" class="text-xs font-mono text-slate-500 dark:text-slate-400 font-bold block mt-0.5">
+                        <span id="preview-filesize" class="text-[11px] sm:text-xs font-mono text-slate-500 dark:text-slate-400 font-bold block mt-0.5">
                             0 KB
                         </span>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <!-- Open in new tab button -->
-                    <a id="preview-tab-btn" href="#" target="_blank" title="Buka di Tab Baru" class="neo-btn bg-sky-100 hover:bg-sky-200 text-slate-900 text-xs py-1.5 px-3 flex items-center gap-1.5 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
+                    <a id="preview-tab-btn" href="#" target="_blank" title="Buka di Tab Baru" class="neo-btn bg-sky-100 hover:bg-sky-200 text-slate-900 text-xs py-1.5 px-2.5 sm:px-3 flex items-center gap-1.5 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
                         <x-icon name="external-link" class="w-3.5 h-3.5" />
                         <span class="hidden sm:inline">Tab Baru</span>
                     </a>
 
                     <!-- Direct Download button -->
-                    <a id="preview-download-btn" href="#" title="Download Berkas" class="neo-btn bg-amber-300 hover:bg-amber-400 text-slate-900 text-xs py-1.5 px-3 flex items-center gap-1.5 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
+                    <a id="preview-download-btn" href="#" title="Download Berkas" class="neo-btn bg-amber-300 hover:bg-amber-400 text-slate-900 text-xs py-1.5 px-2.5 sm:px-3 flex items-center gap-1.5 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
                         <x-icon name="download" class="w-3.5 h-3.5" />
                         <span class="hidden sm:inline">Download</span>
                     </a>
@@ -564,21 +666,61 @@
         </div>
     </dialog>
 
-    <!-- Mobile Sidebar Toggle Script & Global File Preview Scripts -->
+    <!-- Universal Sidebar Toggle Script (Mobile Drawer + Desktop Collapse) & Global File Preview Scripts -->
     <script>
     function toggleSidebar() {
+        const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
         const sidebar = document.getElementById('main-sidebar');
         const backdrop = document.getElementById('sidebar-backdrop');
+        const toggleBtn = document.getElementById('sidebar-toggle-btn');
+
+        if (isDesktop) {
+            document.documentElement.classList.remove('sidebar-no-anim');
+            const collapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+            localStorage.setItem('sidebar_collapsed', collapsed ? '1' : '0');
+            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            return;
+        }
+
         const isOpen = !sidebar.classList.contains('-translate-x-full');
 
         if (isOpen) {
             sidebar.classList.add('-translate-x-full');
             backdrop.classList.add('hidden');
+            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
         } else {
             sidebar.classList.remove('-translate-x-full');
             backdrop.classList.remove('hidden');
+            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
         }
     }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Re-enable smooth animations after initial zero-FOUC paint
+        requestAnimationFrame(() => {
+            document.documentElement.classList.remove('sidebar-no-anim');
+        });
+
+        const toggleBtn = document.getElementById('sidebar-toggle-btn');
+        if (toggleBtn && window.matchMedia('(min-width: 1024px)').matches) {
+            const collapsed = document.documentElement.classList.contains('sidebar-collapsed');
+            toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        }
+    });
+
+    // Keyboard shortcut Ctrl+B / Cmd+B to toggle sidebar on Desktop
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
+            const tag = (e.target?.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) {
+                return;
+            }
+            if (window.matchMedia('(min-width: 1024px)').matches) {
+                e.preventDefault();
+                toggleSidebar();
+            }
+        }
+    });
 
     function openFilePreview(url, fileName, fileSize, badgeText, fileKind, downloadUrl) {
         const modal = document.getElementById('file-preview-modal');
@@ -713,21 +855,21 @@
         const totalSize = files.reduce((acc, f) => acc + f.size, 0);
 
         let html = `
-            <div class="flex items-center justify-between font-black text-slate-900 pb-1.5 border-b border-slate-200">
-                <span class="flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>${files.length} Berkas Dipilih</span>
+            <div class="flex items-center justify-between gap-2 font-black text-slate-900 dark:text-slate-100 pb-1.5 border-b border-slate-200 dark:border-slate-700">
+                <span class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span class="truncate">${files.length} Berkas Dipilih</span>
                 </span>
-                <span class="font-mono text-[11px] text-slate-600 bg-white px-1.5 py-0.5 rounded border border-slate-200">Total: ${formatBytes(totalSize)}</span>
+                <span class="font-mono text-[11px] text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 shrink-0 tabular-nums">Total: ${formatBytes(totalSize)}</span>
             </div>
             <ul class="space-y-1 max-h-36 overflow-y-auto pr-1">
         `;
 
         files.forEach((f, idx) => {
             html += `
-                <li class="flex items-center justify-between text-[11px] text-slate-700 font-mono py-0.5">
-                    <span class="truncate max-w-[220px] sm:max-w-[280px]" title="${f.name}">${idx + 1}. ${f.name}</span>
-                    <span class="text-slate-400 shrink-0 ml-2">${formatBytes(f.size)}</span>
+                <li class="flex items-center justify-between gap-2 text-[11px] text-slate-700 dark:text-slate-200 font-mono py-0.5">
+                    <span class="truncate min-w-0 flex-1" title="${f.name}">${idx + 1}. ${f.name}</span>
+                    <span class="text-slate-500 dark:text-slate-400 shrink-0 tabular-nums">${formatBytes(f.size)}</span>
                 </li>
             `;
         });

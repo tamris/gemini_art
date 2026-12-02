@@ -23,77 +23,77 @@
     </div>
 
     <!-- 4 Summary Metrics Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         
         <!-- Saldo Kas Aktif Laci (Khusus Tunai) -->
-        <div class="p-5 bg-amber-100 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 rounded-xl shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#000000]">
-            <div class="text-xs font-black uppercase text-slate-700 dark:text-amber-400 mb-1 flex items-center justify-between">
-                <span>Saldo Kas Aktif (Fisik Laci)</span>
-                <svg class="w-4 h-4 text-slate-900 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="p-3.5 sm:p-5 bg-amber-100 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 rounded-xl shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#000000]">
+            <div class="text-[10px] sm:text-xs font-black uppercase text-slate-700 dark:text-amber-400 mb-1 flex items-center justify-between gap-1">
+                <span class="truncate">Saldo Kas Laci</span>
+                <svg class="w-4 h-4 shrink-0 text-slate-900 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
                 </svg>
             </div>
-            <div class="text-2xl font-black text-black dark:text-white tracking-tight">
+            <div class="text-lg sm:text-2xl font-black text-black dark:text-white tracking-tight tabular-nums">
                 Rp {{ number_format($currentBalance, 0, ',', '.') }}
             </div>
-            <div class="mt-2 text-[11px] font-bold text-slate-700 dark:text-slate-400">
+            <div class="mt-2 text-[10px] sm:text-[11px] font-bold text-slate-700 dark:text-slate-400 truncate">
                 Khusus Tunai · {{ $selectedBranch ? $selectedBranch->clean_name : 'Seluruh Cabang' }}
             </div>
         </div>
 
         <!-- Saldo Non-Tunai (QRIS & Transfer Bank) -->
-        <div class="p-5 bg-sky-100 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 rounded-xl shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#000000]">
-            <div class="text-xs font-black uppercase text-slate-700 dark:text-sky-400 mb-1 flex items-center justify-between">
-                <span>Saldo Non-Tunai</span>
-                <svg class="w-4 h-4 text-sky-800 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="p-3.5 sm:p-5 bg-sky-100 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 rounded-xl shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#000000]">
+            <div class="text-[10px] sm:text-xs font-black uppercase text-slate-700 dark:text-sky-400 mb-1 flex items-center justify-between gap-1">
+                <span class="truncate">Saldo Non-Tunai</span>
+                <svg class="w-4 h-4 shrink-0 text-sky-800 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
                 </svg>
             </div>
-            <div class="text-2xl font-black text-sky-900 dark:text-sky-400 tracking-tight">
+            <div class="text-lg sm:text-2xl font-black text-sky-900 dark:text-sky-400 tracking-tight tabular-nums">
                 Rp {{ number_format($nonCashBalance, 0, ',', '.') }}
             </div>
-            <div class="mt-2 text-[11px] font-bold text-sky-900 dark:text-slate-400">
-                Masuk rekening via QRIS & Transfer Bank
+            <div class="mt-2 text-[10px] sm:text-[11px] font-bold text-sky-900 dark:text-slate-400 truncate">
+                QRIS & Transfer Bank
             </div>
         </div>
 
         <!-- Total Kas Masuk -->
-        <div class="p-5 bg-emerald-100 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 rounded-xl shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#000000]">
-            <div class="text-xs font-black uppercase text-slate-700 dark:text-emerald-400 mb-1 flex items-center justify-between">
-                <span>Total Pemasukan</span>
-                <svg class="w-4 h-4 text-emerald-800 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="p-3.5 sm:p-5 bg-emerald-100 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 rounded-xl shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#000000]">
+            <div class="text-[10px] sm:text-xs font-black uppercase text-slate-700 dark:text-emerald-400 mb-1 flex items-center justify-between gap-1">
+                <span class="truncate">Total Pemasukan</span>
+                <svg class="w-4 h-4 shrink-0 text-emerald-800 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                 </svg>
             </div>
-            <div class="text-2xl font-black text-emerald-800 dark:text-emerald-400 tracking-tight">
+            <div class="text-lg sm:text-2xl font-black text-emerald-800 dark:text-emerald-400 tracking-tight tabular-nums">
                 + Rp {{ number_format($totalIn, 0, ',', '.') }}
             </div>
-            <div class="mt-2 text-[11px] font-bold text-emerald-800 dark:text-slate-400">
-                Semua metode (Tunai, QRIS & Transfer)
+            <div class="mt-2 text-[10px] sm:text-[11px] font-bold text-emerald-800 dark:text-slate-400 truncate">
+                Tunai, QRIS & Transfer
             </div>
         </div>
 
         <!-- Total Kas Keluar -->
-        <div class="p-5 bg-rose-100 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 rounded-xl shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#000000]">
-            <div class="text-xs font-black uppercase text-slate-700 dark:text-rose-400 mb-1 flex items-center justify-between">
-                <span>Total Pengeluaran</span>
-                <svg class="w-4 h-4 text-rose-800 dark:text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="p-3.5 sm:p-5 bg-rose-100 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 rounded-xl shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#000000]">
+            <div class="text-[10px] sm:text-xs font-black uppercase text-slate-700 dark:text-rose-400 mb-1 flex items-center justify-between gap-1">
+                <span class="truncate">Total Pengeluaran</span>
+                <svg class="w-4 h-4 shrink-0 text-rose-800 dark:text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4"/>
                 </svg>
             </div>
-            <div class="text-2xl font-black text-rose-800 dark:text-rose-400 tracking-tight">
+            <div class="text-lg sm:text-2xl font-black text-rose-800 dark:text-rose-400 tracking-tight tabular-nums">
                 - Rp {{ number_format($totalOut, 0, ',', '.') }}
             </div>
-            <div class="mt-2 text-[11px] font-bold text-rose-800 dark:text-slate-400">
-                Petty cash, belanja toko & refund
+            <div class="mt-2 text-[10px] sm:text-[11px] font-bold text-rose-800 dark:text-slate-400 truncate">
+                Petty cash, belanja & refund
             </div>
         </div>
 
     </div>
 
     <!-- Filter Card (Instant Auto-Filter) -->
-    <div class="neo-box p-4 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] relative overflow-visible z-20">
-        <form method="GET" action="{{ route('cash.index') }}" data-auto-submit class="grid grid-cols-1 sm:grid-cols-2 {{ Auth::user()->isOwner() ? 'lg:grid-cols-6' : 'lg:grid-cols-5' }} gap-3 items-end">
+    <div class="neo-box p-3.5 sm:p-4 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] relative overflow-visible z-20">
+        <form method="GET" action="{{ route('cash.index') }}" data-auto-submit class="grid grid-cols-2 md:grid-cols-3 {{ Auth::user()->isOwner() ? 'lg:grid-cols-6' : 'lg:grid-cols-5' }} gap-2.5 sm:gap-3 items-end">
             
             @if(Auth::user()->isOwner())
             <div>
@@ -168,8 +168,8 @@
                     <x-icon name="calendar" class="w-3.5 h-3.5 text-slate-500 shrink-0 stroke-[2.5]" />
                 </button>
 
-                <!-- Popover Container (Downwards, aligned left) -->
-                <div data-datepicker-popover class="hidden absolute top-[calc(100%+6px)] left-0 z-50 bg-white dark:bg-[#0c1222] border-2 border-slate-900 dark:border-slate-700 rounded-2xl shadow-[4px_4px_0px_0px_#0f172a] dark:shadow-[4px_4px_0px_0px_#000000] overflow-hidden select-none w-[235px]">
+                <!-- Popover Container (Downwards; right-aligned on phone when non-owner so it stays inside viewport) -->
+                <div data-datepicker-popover class="hidden absolute top-[calc(100%+6px)] {{ Auth::user()->isOwner() ? 'left-0' : 'right-0 md:right-auto md:left-0' }} z-50 bg-white dark:bg-[#0c1222] border-2 border-slate-900 dark:border-slate-700 rounded-2xl shadow-[4px_4px_0px_0px_#0f172a] dark:shadow-[4px_4px_0px_0px_#000000] overflow-hidden select-none w-[235px]">
                     
                     <!-- Month Header (h-10 / 40px) -->
                     <div class="h-10 px-3 bg-amber-300 border-b-2 border-slate-900 dark:border-slate-700 flex items-center justify-between shrink-0">
@@ -216,7 +216,7 @@
                 </div>
             </div>
 
-            <div>
+            <div class="{{ Auth::user()->isOwner() ? '' : 'col-span-2 lg:col-span-1' }}">
                 <a href="{{ route('cash.index') }}" class="w-full neo-btn {{ request()->anyFilled(['branch_id', 'type', 'category', 'payment_method', 'date']) ? 'bg-amber-200 dark:bg-amber-300 dark:text-slate-950 hover:bg-amber-300 text-slate-900 border-slate-800 font-black' : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 text-slate-600 font-bold dark:border-slate-700' }} text-xs py-2 px-3 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] flex items-center justify-center gap-1.5 transition-all">
                     <x-icon name="rotate-ccw" class="w-3.5 h-3.5" />
                     <span>Reset Filter</span>
@@ -228,21 +228,73 @@
 
     <!-- Filter Results Container (Live Smooth Replacement) -->
     <div id="filter-results-container">
-        <!-- Movements Table -->
+        <!-- Movements Table (Desktop/Tablet) & Card List (Mobile) -->
         <div class="neo-box bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] overflow-hidden">
-            <div class="overflow-x-auto">
+            <!-- Mobile Card View (< md) -->
+            <div class="md:hidden divide-y divide-black/15 dark:divide-slate-800">
+                @forelse($movements as $m)
+                <div class="p-3.5 space-y-2 hover:bg-amber-50/40 dark:hover:bg-slate-800/40 transition-colors">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                            <span class="inline-block px-2 py-0.5 rounded border border-black text-[10px] font-black uppercase {{ $m->category_badge_class }}">
+                                {{ $m->category_label }}
+                            </span>
+                            @if(Auth::user()->isOwner())
+                            <span class="px-1.5 py-0.5 rounded border border-black dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-200 font-bold text-[10px]">
+                                {{ $m->branch->code }}
+                            </span>
+                            @endif
+                        </div>
+                        <span class="font-black text-sm tabular-nums whitespace-nowrap shrink-0 {{ $m->type === 'in' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400' }}">
+                            {{ $m->type === 'in' ? '+' : '-' }} Rp {{ number_format($m->amount, 0, ',', '.') }}
+                        </span>
+                    </div>
+
+                    <div class="space-y-0.5">
+                        @if($m->order)
+                            <a href="{{ route('orders.show', $m->order_id) }}" class="inline-block font-mono font-black text-xs underline whitespace-nowrap text-black dark:text-white hover:text-blue-700 dark:hover:text-amber-400">
+                                {{ $m->order->order_number }}
+                            </a>
+                        @endif
+                        @if($m->notes)
+                            <p class="text-xs {{ $m->order ? 'text-slate-600 dark:text-slate-400' : 'font-medium text-slate-800 dark:text-slate-200' }} leading-relaxed break-words">
+                                {{ $m->notes }}
+                            </p>
+                        @elseif(!$m->order)
+                            <span class="text-xs text-slate-400 dark:text-slate-500">-</span>
+                        @endif
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                        <span class="font-mono whitespace-nowrap">{{ $m->created_at->format('d/m/Y H:i') }}</span>
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="font-black uppercase text-slate-700 dark:text-slate-300">{{ $m->payment_method }}</span>
+                            <span>&bull;</span>
+                            <span class="font-semibold truncate">{{ $m->user->name }}</span>
+                        </div>
+                    </div>
+                </div>
+                @empty
+                <div class="py-12 px-4 text-center text-xs text-slate-400 dark:text-slate-500 font-semibold">
+                    Belum ada riwayat mutasi kas yang sesuai.
+                </div>
+                @endforelse
+            </div>
+
+            <!-- Tablet & Desktop Table (>= md) -->
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left text-xs">
                     <thead>
                         <tr class="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-black uppercase tracking-wider">
-                        <th class="py-3 px-4">Waktu</th>
+                        <th class="py-3 px-4 whitespace-nowrap">Waktu</th>
                         @if(Auth::user()->isOwner())
-                        <th class="py-3 px-4">Cabang</th>
+                        <th class="py-3 px-4 whitespace-nowrap">Cabang</th>
                         @endif
-                        <th class="py-3 px-4">Kategori</th>
-                        <th class="py-3 px-4">Keterangan</th>
-                        <th class="py-3 px-4">Metode</th>
-                        <th class="py-3 px-4">Petugas</th>
-                        <th class="py-3 px-4 text-right">Nominal</th>
+                        <th class="py-3 px-4 whitespace-nowrap">Kategori</th>
+                        <th class="py-3 px-4 min-w-[220px]">Keterangan</th>
+                        <th class="py-3 px-4 whitespace-nowrap">Metode</th>
+                        <th class="py-3 px-4 whitespace-nowrap">Petugas</th>
+                        <th class="py-3 px-4 text-right whitespace-nowrap">Nominal</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-black/20 dark:divide-slate-800">
@@ -266,9 +318,9 @@
                             </span>
                         </td>
 
-                        <td class="py-3.5 px-4 max-w-md">
+                        <td class="py-3.5 px-4 min-w-[220px] max-w-md">
                             @if($m->order)
-                                <a href="{{ route('orders.show', $m->order_id) }}" class="inline-block font-mono font-black text-[11px] underline text-black dark:text-white hover:text-blue-700 dark:hover:text-amber-400">
+                                <a href="{{ route('orders.show', $m->order_id) }}" class="inline-block font-mono font-black text-[11px] underline whitespace-nowrap text-black dark:text-white hover:text-blue-700 dark:hover:text-amber-400">
                                     {{ $m->order->order_number }}
                                 </a>
                             @endif

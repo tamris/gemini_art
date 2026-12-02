@@ -23,7 +23,7 @@
         <div class="lg:col-span-7 space-y-5">
             
             <!-- Quick Presets Grid -->
-            <div class="neo-box p-5 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-4">
+            <div class="neo-box p-4 sm:p-5 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                     <h2 class="font-black text-base text-black dark:text-white flex items-center gap-2.5">
                         <div class="w-7 h-7 bg-amber-300 border-[1.5px] border-black rounded-lg flex items-center justify-center text-black shadow-[1px_1px_0px_0px_#000]">
@@ -53,7 +53,7 @@
             </div>
 
             <!-- Custom Item Input Card -->
-            <div class="neo-box p-5 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-3.5">
+            <div class="neo-box p-4 sm:p-5 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-3.5">
                 <h2 class="font-black text-base text-black dark:text-white pb-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2.5">
                     <div class="w-7 h-7 bg-blue-300 border-[1.5px] border-black rounded-lg flex items-center justify-center text-black shadow-[1px_1px_0px_0px_#000]">
                         <x-icon name="plus" class="w-4 h-4" stroke-width="2.5" />
@@ -61,16 +61,16 @@
                     <span>Input Manual</span>
                 </h2>
 
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                    <div class="sm:col-span-6">
+                <div class="grid grid-cols-12 gap-2.5 sm:gap-3 items-end">
+                    <div class="col-span-12 sm:col-span-6">
                         <label for="custom-name" class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">Nama Barang / Jasa</label>
                         <input type="text" id="custom-name" placeholder="Misal: Print A3, Map, Lakban..." class="w-full h-10 neo-input text-xs">
                     </div>
-                    <div class="sm:col-span-2">
+                    <div class="col-span-4 sm:col-span-2">
                         <label for="custom-qty" class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">Qty</label>
                         <input type="number" id="custom-qty" value="1" min="1" class="w-full h-10 neo-input text-xs font-bold text-center">
                     </div>
-                    <div class="sm:col-span-4">
+                    <div class="col-span-8 sm:col-span-4">
                         <label for="custom-price" class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">Harga Satuan</label>
                         <div class="flex h-10 rounded-xl overflow-hidden border-[1.5px] border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-[1.5px_1.5px_0px_0px_#e2e8f0] dark:shadow-[1.5px_1.5px_0px_0px_#000000] focus-within:border-slate-800 dark:focus-within:border-amber-400 focus-within:shadow-[2.5px_2.5px_0px_0px_#0f172a] transition-all">
                             <span class="inline-flex items-center px-3 bg-amber-200 dark:bg-slate-800 border-r-[1.5px] border-slate-300 dark:border-slate-700 text-xs font-black text-slate-800 dark:text-amber-400 select-none">
@@ -88,7 +88,7 @@
                 </div>
 
                 <div class="pt-1 flex justify-end">
-                    <button type="button" onclick="addCustomItem()" class="neo-btn bg-sky-400 hover:bg-sky-300 text-xs py-2 px-4 font-black text-black flex items-center gap-1.5 cursor-pointer dark:border-slate-700 dark:shadow-[2px_2px_0px_0px_#000000]">
+                    <button type="button" onclick="addCustomItem()" class="w-full sm:w-auto neo-btn bg-sky-400 hover:bg-sky-300 text-xs py-2 px-4 font-black text-black flex items-center justify-center gap-1.5 cursor-pointer dark:border-slate-700 dark:shadow-[2px_2px_0px_0px_#000000]">
                         <x-icon name="plus" class="w-3.5 h-3.5" stroke-width="2.5" />
                         <span>Tambah ke Keranjang</span>
                     </button>
@@ -99,7 +99,7 @@
 
         <!-- Right Column: Interactive Cart & Checkout (5 cols) -->
         <div class="lg:col-span-5">
-            <div id="cart-card" class="neo-box p-5 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-4 sticky top-24">
+            <div id="cart-card" class="neo-box p-4 sm:p-5 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-4 lg:sticky lg:top-24">
                 
                 <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                     <h2 class="font-black text-base text-black dark:text-white flex items-center gap-2.5">

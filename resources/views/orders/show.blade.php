@@ -6,107 +6,118 @@
 <div class="space-y-6">
 
     <!-- Top Breadcrumbs & Actions -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-[1.5px] border-slate-800 dark:border-slate-800">
-        <div>
-            <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-mono text-xl font-black text-slate-900 dark:text-white">{{ $order->order_number }}</span>
-                <span class="px-2 py-0.5 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs font-bold shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#000000]">
-                    {{ $order->branch->code }}
-                </span>
-                <span class="px-2.5 py-0.5 rounded-full border-[1.5px] border-slate-800 text-xs font-black shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#000000] {{ $order->status_color_class }}">
-                    {{ $order->status_label }}
-                </span>
-                <span class="px-2 py-0.5 rounded-full border-[1.5px] border-slate-800 text-xs font-black shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#000000] {{ $order->payment_status_badge_class }}">
-                    {{ $order->payment_status_label }}
-                </span>
-                <x-email-dispatch-badge id="vendor-email-status-header" :state="$order->email_dispatch_state" />
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4 pb-4 border-b-[1.5px] border-slate-800 dark:border-slate-800">
+        <div class="min-w-0">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:flex-wrap">
+                <div class="flex items-center justify-between sm:justify-start gap-2">
+                    <span class="font-mono text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">{{ $order->order_number }}</span>
+                    <span class="px-2 py-0.5 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-[11px] sm:text-xs font-bold shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#000000] shrink-0">
+                        {{ $order->branch->code }}
+                    </span>
+                </div>
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-full border-[1.5px] border-slate-800 text-[11px] sm:text-xs font-black shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#000000] {{ $order->status_color_class }}">
+                        {{ $order->status_label }}
+                    </span>
+                    <span class="px-2.5 sm:px-2 py-0.5 rounded-full border-[1.5px] border-slate-800 text-[11px] sm:text-xs font-black shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#000000] {{ $order->payment_status_badge_class }}">
+                        {{ $order->payment_status_label }}
+                    </span>
+                    <x-email-dispatch-badge id="vendor-email-status-header" :state="$order->email_dispatch_state" />
+                </div>
             </div>
-            <div class="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-1">
-                Dibuat pada {{ $order->created_at->format('d F Y, H:i') }} oleh {{ $order->creator->name }}
+            <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-semibold mt-1.5 sm:mt-1">
+                Dibuat {{ $order->created_at->translatedFormat('d M Y, H:i') }} oleh {{ $order->creator->name }}
             </div>
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap">
+        <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:flex-wrap w-full sm:w-auto shrink-0">
             <a href="{{ route('orders.create-design', ['customer_name' => $order->customer_name, 'customer_phone' => $order->customer_phone, 'branch_id' => $order->branch_id]) }}"
                title="Buat order desain baru untuk customer yang sama"
-               class="neo-btn bg-sky-300 hover:bg-sky-400 dark:text-slate-950 text-xs py-2 px-3.5 text-slate-900 flex items-center gap-1.5 font-black shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000]">
-                <x-icon name="plus" class="w-4 h-4 stroke-[2.5]" />
+               class="neo-btn bg-sky-300 hover:bg-sky-400 dark:text-slate-950 text-xs py-2 px-3.5 text-slate-900 flex items-center justify-center gap-1.5 font-black shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000]">
+                <x-icon name="plus" class="w-4 h-4 stroke-[2.5] shrink-0" />
                 <span>Order Lagi</span>
             </a>
-            <a href="{{ route('orders.receipt', $order->id) }}" target="_blank" class="neo-btn bg-amber-300 hover:bg-amber-400 dark:text-slate-950 text-xs py-2 px-3.5 text-slate-900 flex items-center gap-1.5 font-black shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000]">
-                <x-icon name="printer" class="w-4 h-4" />
+            <a href="{{ route('orders.receipt', $order->id) }}" target="_blank" class="neo-btn bg-amber-300 hover:bg-amber-400 dark:text-slate-950 text-xs py-2 px-3.5 text-slate-900 flex items-center justify-center gap-1.5 font-black shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000]">
+                <x-icon name="printer" class="w-4 h-4 shrink-0" />
                 <span>Cetak Struk</span>
             </a>
-            <a href="{{ route('orders.invoice', $order->id) }}" target="_blank" class="neo-btn bg-emerald-400 hover:bg-emerald-300 dark:text-slate-950 text-xs py-2 px-3.5 text-slate-900 flex items-center gap-1.5 font-black shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000]">
-                <x-icon name="file-text" class="w-4 h-4" />
+            <a href="{{ route('orders.invoice', $order->id) }}" target="_blank" class="col-span-2 sm:col-span-1 neo-btn bg-emerald-400 hover:bg-emerald-300 dark:text-slate-950 text-xs py-2 px-3.5 text-slate-900 flex items-center justify-center gap-1.5 font-black shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000]">
+                <x-icon name="file-text" class="w-4 h-4 shrink-0" />
                 <span>Cetak Invoice A4</span>
             </a>
         </div>
     </div>
 
     <!-- Main Grid: 2 Columns -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
         
         <!-- Left Column: Details & Assets (8 cols) -->
-        <div class="lg:col-span-8 space-y-6">
+        <div class="lg:col-span-8 space-y-5 sm:space-y-6">
             
             <!-- Customer & Job Details Card -->
-            <div class="neo-box p-6 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-4">
-                <div class="flex items-center justify-between gap-2 flex-wrap pb-3 border-b-[1.5px] border-slate-800 dark:border-slate-800">
-                    <h2 class="font-black text-base text-slate-900 dark:text-white flex items-center gap-2.5">
-                        <div class="w-7 h-7 bg-sky-200 border-[1.5px] border-slate-800 rounded-lg flex items-center justify-center text-slate-900 shadow-[1px_1px_0px_0px_#0f172a]">
+            <div class="neo-box p-4 sm:p-6 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-3.5 sm:space-y-4">
+                <div class="flex items-center justify-between gap-2 pb-3 border-b-[1.5px] border-slate-800 dark:border-slate-800">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-7 h-7 bg-sky-200 border-[1.5px] border-slate-800 rounded-lg flex items-center justify-center text-slate-900 shadow-[1px_1px_0px_0px_#0f172a] shrink-0">
                             <x-icon name="file-text" class="w-4 h-4" />
                         </div>
-                        <span>Rincian Pesanan</span>
-                    </h2>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="inline-flex items-center h-7 px-2.5 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-[11px] font-black uppercase tracking-wide">
+                        <div class="min-w-0">
+                            <h2 class="font-black text-sm sm:text-base text-slate-900 dark:text-white leading-tight truncate">
+                                Rincian Pesanan
+                            </h2>
+                            <span class="sm:hidden text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mt-0.5">
+                                {{ $order->order_type === 'design_printing' ? 'Desain Kustom & Cetak' : 'Kasir POS Ritel' }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="hidden sm:inline-flex items-center h-7 px-2.5 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-[11px] font-black uppercase tracking-wide">
                             {{ $order->order_type === 'design_printing' ? 'Desain Kustom & Cetak' : 'Kasir POS Ritel' }}
                         </span>
                         @if(!$order->isLocked() || Auth::user()->isOwner())
                         <button type="button"
                                 onclick="openEditOrderModal()"
                                 title="{{ $order->isLocked() ? 'Koreksi typo data customer (Khusus Owner)' : 'Edit data customer, spesifikasi, qty, dan harga tagihan' }}"
-                                class="inline-flex items-center gap-1.5 h-7 px-3 rounded-lg border-[1.5px] border-slate-800 dark:border-amber-400/60 bg-amber-200 hover:bg-amber-300 dark:bg-amber-400/15 dark:hover:bg-amber-400/25 text-slate-900 dark:text-amber-300 text-[11px] font-black cursor-pointer shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
-                            <x-icon name="pencil" class="w-3.5 h-3.5" />
+                                class="inline-flex items-center gap-1.5 h-8 sm:h-7 px-2.5 sm:px-3 rounded-lg border-[1.5px] border-slate-800 dark:border-amber-400/60 bg-amber-200 hover:bg-amber-300 dark:bg-amber-400/15 dark:hover:bg-amber-400/25 text-slate-900 dark:text-amber-300 text-[11px] font-black cursor-pointer shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all whitespace-nowrap">
+                            <x-icon name="pencil" class="w-3.5 h-3.5 shrink-0" />
                             <span>{{ $order->isLocked() ? 'Edit Customer' : 'Edit Pesanan' }}</span>
                         </button>
                         @endif
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                    <div class="p-3.5 bg-slate-50 dark:bg-slate-900 border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4 text-xs">
+                    <div class="p-3 sm:p-3.5 bg-slate-50 dark:bg-slate-900 border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
                         <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block mb-0.5">Nama Customer</span>
                         <div class="font-black text-sm text-slate-900 dark:text-white">{{ $order->customer_name }}</div>
                         @if($order->customer_phone)
-                            <div class="font-bold text-slate-600 dark:text-slate-300 mt-1">WA: {{ $order->customer_phone }}</div>
+                            <div class="font-bold text-slate-600 dark:text-slate-300 mt-0.5 sm:mt-1">WA: {{ $order->customer_phone }}</div>
                         @endif
                         <a href="{{ route('orders.index', ['search' => $order->customer_name]) }}"
-                           class="inline-flex items-center gap-1 mt-2 text-[11px] font-extrabold text-blue-700 dark:text-sky-400 hover:underline">
+                           class="inline-flex items-center gap-1 mt-1.5 sm:mt-2 text-[11px] font-extrabold text-blue-700 dark:text-sky-400 hover:underline">
                             <span>Lihat semua order customer ini</span>
                             <x-icon name="arrow-right" class="w-3 h-3" />
                         </a>
                     </div>
 
-                    <div class="p-3.5 bg-slate-50 dark:bg-slate-900 border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
-                        <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block mb-0.5">Cabang & Kasir</span>
+                    <div class="p-3 sm:p-3.5 bg-slate-50 dark:bg-slate-900 border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
+                        <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block mb-0.5">Cabang &amp; Desainer</span>
                         <div class="font-black text-sm text-slate-900 dark:text-white">{{ $order->branch->name }}</div>
-                        <div class="font-bold text-slate-600 dark:text-slate-300 mt-1">Kasir: {{ $order->creator->name }}</div>
+                        <div class="font-bold text-slate-600 dark:text-slate-300 mt-0.5 sm:mt-1">Desainer: {{ $order->designJob?->designer?->name ?? $order->creator->name }}</div>
                     </div>
                 </div>
 
                 <!-- If Design Order: Show Design Job Specs -->
                 @if($order->order_type === 'design_printing' && $order->designJob)
-                <div class="pt-3 border-t-[1.5px] border-slate-800 dark:border-slate-800 space-y-3">
-                    <h3 class="font-black text-sm text-slate-900 dark:text-white">Spesifikasi Pengerjaan Desain:</h3>
+                <div class="pt-3 border-t-[1.5px] border-slate-800 dark:border-slate-800 space-y-2.5 sm:space-y-3">
+                    <h3 class="font-black text-xs sm:text-sm uppercase sm:normal-case tracking-wider sm:tracking-normal text-slate-600 sm:text-slate-900 dark:text-slate-300 sm:dark:text-white">Spesifikasi Pengerjaan Desain</h3>
                     
-                    <div class="p-4 bg-amber-50 dark:bg-slate-900 border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl space-y-2.5 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
-                        <div class="font-black text-base text-slate-900 dark:text-white">
+                    <div class="p-3.5 sm:p-4 bg-amber-50 dark:bg-slate-900 border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl space-y-2.5 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
+                        <div class="font-black text-sm sm:text-base text-slate-900 dark:text-white leading-snug">
                             {{ $order->designJob->title }}
                         </div>
 
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-2 border-t border-slate-200/80 dark:border-slate-800 sm:border-t-0 sm:pt-0 text-xs">
                             <div>
                                 <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block">Dimensi</span>
                                 <span class="font-extrabold text-slate-900 dark:text-white">{{ $order->designJob->dimensions ?? '-' }}</span>
@@ -181,14 +192,44 @@
                         <x-icon name="list" class="w-4 h-4 text-slate-700 dark:text-slate-300" />
                         <span>{{ $order->order_type === 'retail_pos' ? 'Item Belanja POS:' : 'Rincian Item & Alat Tambahan:' }}</span>
                     </h3>
-                    <div class="overflow-x-auto border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl overflow-hidden shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
+                    <!-- Mobile Item Cards (< sm) -->
+                    <div class="sm:hidden border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl overflow-hidden divide-y divide-slate-800/15 dark:divide-slate-800 bg-white dark:bg-[#0c1222] shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
+                        @foreach($order->items as $idx => $item)
+                        <div class="p-3 space-y-1">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="font-black text-xs text-slate-900 dark:text-white leading-snug">{{ $item->item_name }}</div>
+                                    @if($idx === 0 && $order->designJob)
+                                        <span class="text-[10px] font-bold text-sky-700 dark:text-sky-400 block">Layanan Desain & Cetak</span>
+                                        @if((float)($order->designJob->design_fee ?? 0) > 0)
+                                            <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 block">
+                                                Jasa Desain: Rp {{ number_format($order->designJob->design_fee, 0, ',', '.') }} &bull; Cetak: Rp {{ number_format(max(0, $item->subtotal - $order->designJob->design_fee), 0, ',', '.') }}
+                                            </span>
+                                        @endif
+                                    @elseif($order->designJob)
+                                        <span class="text-[10px] font-bold text-purple-700 dark:text-purple-400 block">Alat / Tambahan</span>
+                                    @endif
+                                </div>
+                                <span class="font-black text-xs text-slate-900 dark:text-white tabular-nums whitespace-nowrap shrink-0">
+                                    Rp {{ number_format($item->subtotal, 0, ',', '.') }}
+                                </span>
+                            </div>
+                            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                                {{ $item->qty }} &times; Rp {{ number_format($item->unit_price, 0, ',', '.') }}
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+
+                    <!-- Tablet & Desktop Table (>= sm) -->
+                    <div class="hidden sm:block overflow-x-auto border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl overflow-hidden shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
                         <table class="w-full text-xs">
                             <thead>
                                 <tr class="bg-slate-100 dark:bg-slate-900 border-b-[1.5px] border-slate-800 dark:border-slate-800 text-slate-900 dark:text-slate-200 font-black uppercase text-[10px]">
                                     <th class="py-2 px-3 text-left">Item Layanan / Barang</th>
-                                    <th class="py-2 px-3 text-center">Qty</th>
-                                    <th class="py-2 px-3 text-right">Harga Satuan</th>
-                                    <th class="py-2 px-3 text-right">Subtotal</th>
+                                    <th class="py-2 px-3 text-center whitespace-nowrap">Qty</th>
+                                    <th class="py-2 px-3 text-right whitespace-nowrap">Harga Satuan</th>
+                                    <th class="py-2 px-3 text-right whitespace-nowrap">Subtotal</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-800/20 dark:divide-slate-800 bg-white dark:bg-[#0c1222]">
@@ -209,9 +250,9 @@
                                             <span class="text-[10px] font-bold text-purple-700 dark:text-purple-400">Alat / Tambahan</span>
                                         @endif
                                     </td>
-                                    <td class="py-2.5 px-3 text-center font-bold text-slate-900 dark:text-white">{{ $item->qty }}</td>
-                                    <td class="py-2.5 px-3 text-right font-medium text-slate-700 dark:text-slate-300">Rp {{ number_format($item->unit_price, 0, ',', '.') }}</td>
-                                    <td class="py-2.5 px-3 text-right font-black text-slate-900 dark:text-white">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
+                                    <td class="py-2.5 px-3 text-center font-bold text-slate-900 dark:text-white whitespace-nowrap tabular-nums">{{ $item->qty }}</td>
+                                    <td class="py-2.5 px-3 text-right font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap tabular-nums">Rp {{ number_format($item->unit_price, 0, ',', '.') }}</td>
+                                    <td class="py-2.5 px-3 text-right font-black text-slate-900 dark:text-white whitespace-nowrap tabular-nums">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
                                 </tr>
                                 @endforeach
                             </tbody>
@@ -224,29 +265,30 @@
 
             <!-- Design Assets Section (SOP 3 & Cloud Storage Sync) -->
             @if($order->order_type === 'design_printing' && $order->designJob)
-            <div class="neo-box p-6 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-4">
+            @php
+                $finalPrintAssets = $order->designJob ? $order->designJob->assets->where('file_type', 'final_print') : collect();
+                $assetsCount = $order->designJob->assets->count();
+            @endphp
+            <div class="neo-box p-4 sm:p-6 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b-[1.5px] border-slate-800 dark:border-slate-800">
                     <div class="min-w-0 flex-1">
                         <h2 class="font-black text-base text-slate-900 dark:text-white flex items-center gap-2.5">
-                            <div class="w-7 h-7 bg-emerald-300 border-[1.5px] border-slate-800 rounded-lg flex items-center justify-center text-slate-900 shadow-[1px_1px_0px_0px_#0f172a]">
+                            <div class="w-7 h-7 bg-emerald-300 border-[1.5px] border-slate-800 rounded-lg flex items-center justify-center text-slate-900 shadow-[1px_1px_0px_0px_#0f172a] shrink-0">
                                 <x-icon name="cloud" class="w-4 h-4" />
                             </div>
                             <span>File Arsip Desain & Cetak</span>
                         </h2>
                         <span class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5 block">
-                            Total {{ $order->designJob->assets->count() }} berkas terarsip di cloud storage
+                            Total {{ $assetsCount }} berkas terarsip di cloud storage
                         </span>
                     </div>
 
-                    <div class="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
-                        @php
-                            $finalPrintAssets = $order->designJob ? $order->designJob->assets->where('file_type', 'final_print') : collect();
-                        @endphp
+                    <div class="grid {{ $finalPrintAssets->count() > 0 ? 'grid-cols-2' : 'grid-cols-1' }} sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
                         @if($finalPrintAssets->count() > 0)
                         <button type="button" 
                                 onclick="dispatchAllAssets()"
                                 title="Kirim Semua Berkas Siap Cetak ke Percetakan Rekanan (WhatsApp / Email / Link)"
-                                class="neo-btn bg-amber-300 hover:bg-amber-400 text-slate-950 text-xs py-1.5 px-3 font-black flex items-center gap-1.5 whitespace-nowrap cursor-pointer shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:border-slate-800 dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
+                                class="neo-btn bg-amber-300 hover:bg-amber-400 text-slate-950 text-xs py-2 sm:py-1.5 px-3 font-black flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:border-slate-800 dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
                             <x-icon name="send" class="w-3.5 h-3.5 text-slate-900 shrink-0" />
                             <span>Kirim Berkas</span>
                         </button>
@@ -254,36 +296,36 @@
 
                         <button type="button" 
                                 onclick="if(window.resetUploadForm) window.resetUploadForm(document.querySelector('#upload-modal form')); document.getElementById('upload-modal').showModal()"
-                                class="neo-btn bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs py-1.5 px-3 font-black flex items-center gap-1.5 whitespace-nowrap cursor-pointer shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:border-slate-800 dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
+                                class="neo-btn bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs py-2 sm:py-1.5 px-3 font-black flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:border-slate-800 dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
                             <x-icon name="plus" class="w-3.5 h-3.5 stroke-[2.5] shrink-0" />
                             <span>Unggah File</span>
                         </button>
                     </div>
                 </div>
 
-                <div class="space-y-3">
+                <div class="space-y-2.5 sm:space-y-3 {{ $assetsCount > 5 ? 'max-h-[480px] sm:max-h-[540px] overflow-y-auto pr-1' : '' }}">
                     @forelse($order->designJob->assets as $asset)
-                    <div class="p-3.5 bg-slate-50/80 dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/80 border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000] transition-all">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl border-[1.5px] border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center text-slate-900 dark:text-white shrink-0 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#000000]">
+                    <div class="p-3 sm:p-3.5 bg-slate-50/80 dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/80 border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000] transition-all">
+                        <div class="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-[1.5px] border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center text-slate-900 dark:text-white shrink-0 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#000000]">
                                 @if($asset->file_type === 'final_print')
-                                    <x-icon name="printer" class="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
+                                    <x-icon name="printer" class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-700 dark:text-emerald-400" />
                                 @elseif($asset->file_type === 'preview_proof')
-                                    <x-icon name="eye" class="w-5 h-5 text-sky-700 dark:text-sky-400" />
+                                    <x-icon name="eye" class="w-4 h-4 sm:w-5 sm:h-5 text-sky-700 dark:text-sky-400" />
                                 @else
-                                    <x-icon name="file-text" class="w-5 h-5 text-amber-700 dark:text-amber-400" />
+                                    <x-icon name="file-text" class="w-4 h-4 sm:w-5 sm:h-5 text-amber-700 dark:text-amber-400" />
                                 @endif
                             </div>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                                     <span class="inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 rounded-md border-[1.5px] border-slate-800 dark:border-slate-700 shadow-[1px_1px_0px_0px_#0f172a] {{ $asset->file_type === 'final_print' ? 'bg-emerald-300 text-slate-950' : ($asset->file_type === 'preview_proof' ? 'bg-sky-200 text-slate-950' : 'bg-amber-200 text-slate-950') }}">
                                         {{ $asset->file_type_badge }}
                                     </span>
-                                    <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300 font-mono bg-white dark:bg-slate-800 px-1.5 py-0.2 rounded border border-slate-200 dark:border-slate-700">
+                                    <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300 font-mono bg-white dark:bg-slate-800 px-1.5 py-0.2 rounded border border-slate-200 dark:border-slate-700 tabular-nums">
                                         {{ $asset->formatted_size }}
                                     </span>
                                 </div>
-                                <div class="font-mono font-bold text-xs text-slate-900 dark:text-white truncate mt-1 max-w-[320px] sm:max-w-md" title="{{ $asset->file_name }}">
+                                <div class="font-mono font-bold text-xs text-slate-900 dark:text-white truncate mt-1 w-full sm:max-w-md" title="{{ $asset->file_name }}">
                                     {{ $asset->file_name }}
                                 </div>
                                 <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">
@@ -292,20 +334,22 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                        <div class="pt-2.5 border-t border-slate-200/80 dark:border-slate-800 grid {{ !$order->isLocked() ? 'grid-cols-3' : 'grid-cols-2' }} sm:flex sm:items-center sm:pt-0 sm:border-t-0 gap-1.5 sm:gap-2 w-full sm:w-auto shrink-0">
                             <!-- Preview Button (Eye Icon) -->
                             <button type="button" 
                                     onclick="openFilePreview('{{ route('archive.preview', $asset->id) }}', '{{ addslashes($asset->file_name) }}', '{{ $asset->formatted_size }}', '{{ $asset->file_type_badge }}', '{{ str_ends_with(strtolower($asset->file_name), '.pdf') ? 'pdf' : ($asset->is_image ? 'image' : 'other') }}', '{{ route('archive.download', $asset->id) }}')"
                                     title="Pratinjau File (Preview)"
-                                    class="w-8 h-8 rounded-lg border-[1.5px] border-slate-900 dark:border-slate-700 bg-sky-200 hover:bg-sky-300 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 dark:border-sky-500/50 dark:text-sky-300 text-slate-900 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none flex items-center justify-center shrink-0 cursor-pointer transition-all">
-                                <x-icon name="eye" class="w-4 h-4 text-slate-900 dark:text-sky-300" />
+                                    class="h-8 sm:w-8 px-2 sm:px-0 rounded-lg border-[1.5px] border-slate-900 dark:border-slate-700 bg-sky-200 hover:bg-sky-300 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 dark:border-sky-500/50 dark:text-sky-300 text-slate-900 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-all">
+                                <x-icon name="eye" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-900 dark:text-sky-300 shrink-0" />
+                                <span class="sm:hidden text-[11px] font-black">Lihat</span>
                             </button>
 
                             <!-- Download Button -->
                             <a href="{{ route('archive.download', $asset->id) }}" 
                                title="Download File" 
-                               class="w-8 h-8 rounded-lg border-[1.5px] border-slate-900 dark:border-slate-700 bg-emerald-300 hover:bg-emerald-400 dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30 dark:border-emerald-500/50 dark:text-emerald-300 text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none flex items-center justify-center shrink-0 transition-all">
-                                <x-icon name="download" class="w-4 h-4 text-slate-950 dark:text-emerald-300" />
+                               class="h-8 sm:w-8 px-2 sm:px-0 rounded-lg border-[1.5px] border-slate-900 dark:border-slate-700 bg-emerald-300 hover:bg-emerald-400 dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30 dark:border-emerald-500/50 dark:text-emerald-300 text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none flex items-center justify-center gap-1.5 shrink-0 transition-all">
+                                <x-icon name="download" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-950 dark:text-emerald-300 shrink-0" />
+                                <span class="sm:hidden text-[11px] font-black">Unduh</span>
                             </a>
 
                             @if(!$order->isLocked())
@@ -323,8 +367,9 @@
                                         willRevertStatus: {{ $willRevertStatus ? 'true' : 'false' }}
                                     })"
                                     title="Hapus Berkas (Jika Salah Unggah)"
-                                    class="w-8 h-8 rounded-lg border-[1.5px] border-slate-900 dark:border-slate-700 bg-rose-300 hover:bg-rose-400 dark:bg-rose-500/20 dark:hover:bg-rose-500/30 dark:border-rose-500/50 dark:text-rose-300 text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none flex items-center justify-center shrink-0 cursor-pointer transition-all">
-                                <x-icon name="trash2" class="w-4 h-4 text-slate-950 dark:text-rose-300" />
+                                    class="h-8 sm:w-8 px-2 sm:px-0 rounded-lg border-[1.5px] border-slate-900 dark:border-slate-700 bg-rose-300 hover:bg-rose-400 dark:bg-rose-500/20 dark:hover:bg-rose-500/30 dark:border-rose-500/50 dark:text-rose-300 text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-all">
+                                <x-icon name="trash2" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-950 dark:text-rose-300 shrink-0" />
+                                <span class="sm:hidden text-[11px] font-black">Hapus</span>
                             </button>
                             @endif
                         </div>
@@ -339,9 +384,9 @@
             @endif
 
             <!-- Cash Movements Timeline For This Order -->
-            <div class="neo-box p-6 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-3">
+            <div class="neo-box p-4 sm:p-6 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-3">
                 <h2 class="font-black text-base text-slate-900 dark:text-white pb-2 border-b-[1.5px] border-slate-800 dark:border-slate-800 flex items-center gap-2.5">
-                    <div class="w-7 h-7 bg-purple-200 border-[1.5px] border-slate-800 rounded-lg flex items-center justify-center text-slate-900 shadow-[1px_1px_0px_0px_#0f172a]">
+                    <div class="w-7 h-7 bg-purple-200 border-[1.5px] border-slate-800 rounded-lg flex items-center justify-center text-slate-900 shadow-[1px_1px_0px_0px_#0f172a] shrink-0">
                         <x-icon name="credit-card" class="w-4 h-4" />
                     </div>
                     <span>Histori Mutasi Kas Terkait Order Ini</span>
@@ -349,9 +394,9 @@
 
                 <div class="space-y-2">
                     @forelse($order->cashMovements as $mv)
-                    <div class="p-3 bg-slate-50 dark:bg-slate-900 border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl flex items-center justify-between text-xs shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
-                        <div>
-                            <div class="flex items-center gap-2">
+                    <div class="p-3 bg-slate-50 dark:bg-slate-900 border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl flex items-center justify-between gap-3 text-xs shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
                                 <span class="font-black uppercase text-[10px] px-1.5 py-0.2 rounded border border-slate-800 {{ $mv->category_badge_class }}">
                                     {{ $mv->category_label }}
                                 </span>
@@ -359,14 +404,14 @@
                                     via {{ $mv->payment_method }}
                                 </span>
                             </div>
-                            <div class="font-semibold text-slate-700 dark:text-slate-300 mt-1">{{ $mv->notes ?? '-' }}</div>
+                            <div class="font-semibold text-slate-700 dark:text-slate-300 mt-1 break-words">{{ $mv->notes ?? '-' }}</div>
                             <div class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
                                 Kasir: {{ $mv->user->name }} &bull; {{ $mv->created_at->format('d M Y, H:i') }}
                             </div>
                         </div>
-                        <div class="text-right">
-                            <span class="text-base font-black text-emerald-700 dark:text-emerald-400">
-                                + Rp {{ number_format($mv->amount, 0, ',', '.') }}
+                        <div class="text-right shrink-0">
+                            <span class="text-sm sm:text-base font-black tabular-nums whitespace-nowrap {{ $mv->type === 'in' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400' }}">
+                                {{ $mv->type === 'in' ? '+' : '-' }} Rp {{ number_format($mv->amount, 0, ',', '.') }}
                             </span>
                         </div>
                     </div>
@@ -384,7 +429,7 @@
         <div class="lg:col-span-4 space-y-6">
             
             <!-- Financial Card & Settlement Form (SOP 4) -->
-            <div id="settle" class="neo-box p-6 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-4">
+            <div id="settle" class="neo-box p-4 sm:p-6 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-4">
                 <h2 class="font-black text-base text-slate-900 dark:text-white pb-2 border-b-[1.5px] border-slate-800 dark:border-slate-800">
                     Status Pembayaran
                 </h2>
@@ -399,8 +444,8 @@
                         <span class="font-extrabold text-emerald-700 dark:text-emerald-400">Rp {{ number_format($order->paid_amount, 0, ',', '.') }}</span>
                     </div>
                     <div class="flex justify-between border-t border-slate-300 dark:border-slate-800 pt-2 text-sm">
-                        <span class="font-black text-rose-700 dark:text-rose-400">Sisa Tagihan:</span>
-                        <span class="font-black text-rose-700 dark:text-rose-400">Rp {{ number_format($order->remaining_amount, 0, ',', '.') }}</span>
+                        <span class="font-black {{ $order->remaining_amount > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400' }}">Sisa Tagihan:</span>
+                        <span class="font-black {{ $order->remaining_amount > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400' }}">Rp {{ number_format($order->remaining_amount, 0, ',', '.') }}</span>
                     </div>
                 </div>
 
@@ -451,8 +496,8 @@
 
 
             <!-- Work Status Control Card -->
-            <div class="neo-box p-6 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-4">
-                <div class="flex items-center justify-between pb-2 border-b-[1.5px] border-slate-800 dark:border-slate-800">
+            <div class="neo-box p-4 sm:p-6 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-[1.5px] border-slate-800 dark:border-slate-800">
                     <h2 class="font-black text-base text-slate-900 dark:text-white">
                         Kelola Status Pekerjaan
                     </h2>
@@ -711,7 +756,7 @@
 
                 <div>
                     <label class="block text-xs font-black uppercase text-slate-900 dark:text-white mb-1">Pilih File</label>
-                    <input type="file" name="files[]" multiple required class="neo-input text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-[1.5px] file:border-slate-800 file:bg-amber-300 file:text-xs file:font-black cursor-pointer">
+                    <input type="file" name="files[]" multiple required class="neo-input text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-[1.5px] file:border-slate-800 dark:file:border-slate-700 file:bg-amber-300 dark:file:bg-amber-400 file:text-xs file:font-black file:text-slate-950 cursor-pointer">
                     <div class="selected-files-preview mt-2 hidden text-xs bg-slate-50 dark:bg-slate-900 border-[1.5px] border-slate-800 dark:border-slate-700 rounded-xl p-2.5 space-y-1.5 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#000000]">
                         <!-- List file dirender via JS -->
                     </div>

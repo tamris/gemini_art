@@ -48,28 +48,28 @@
                 </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+            <div class="grid grid-cols-3 gap-2 sm:gap-3">
                 <a href="{{ route('users.index', ['branch_id' => $b->id]) }}" 
                    title="Lihat & kelola staf {{ $b->clean_name }}"
-                   class="p-3 bg-slate-50 dark:bg-slate-900 hover:bg-amber-100/70 dark:hover:bg-slate-800 border-[1.5px] border-black dark:border-slate-700 rounded-xl text-center transition-all flex flex-col justify-center group cursor-pointer shadow-[1.5px_1.5px_0px_0px_#000] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
-                    <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 group-hover:text-amber-900 dark:group-hover:text-amber-300">
+                   class="p-2.5 sm:p-3 bg-slate-50 dark:bg-slate-900 hover:bg-amber-100/70 dark:hover:bg-slate-800 border-[1.5px] border-black dark:border-slate-700 rounded-xl text-center transition-all flex flex-col justify-center group cursor-pointer shadow-[1.5px_1.5px_0px_0px_#000] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
+                    <span class="text-[9px] sm:text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 group-hover:text-amber-900 dark:group-hover:text-amber-300">
                         Karyawan
                     </span>
-                    <span class="text-sm sm:text-base font-black text-black dark:text-white mt-0.5">{{ $b->users_count }} Orang</span>
+                    <span class="text-xs sm:text-base font-black text-black dark:text-white mt-0.5">{{ $b->users_count }} Orang</span>
                 </a>
                 <a href="{{ route('orders.index', ['branch_id' => $b->id]) }}"
                    title="Lihat semua order {{ $b->clean_name }}"
-                   class="p-3 bg-slate-50 dark:bg-slate-900 hover:bg-sky-100/70 dark:hover:bg-slate-800 border-[1.5px] border-black dark:border-slate-700 rounded-xl text-center transition-all flex flex-col justify-center group cursor-pointer shadow-[1.5px_1.5px_0px_0px_#000] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
-                    <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 group-hover:text-sky-900 dark:group-hover:text-sky-300">
+                   class="p-2.5 sm:p-3 bg-slate-50 dark:bg-slate-900 hover:bg-sky-100/70 dark:hover:bg-slate-800 border-[1.5px] border-black dark:border-slate-700 rounded-xl text-center transition-all flex flex-col justify-center group cursor-pointer shadow-[1.5px_1.5px_0px_0px_#000] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
+                    <span class="text-[9px] sm:text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 group-hover:text-sky-900 dark:group-hover:text-sky-300">
                         Total Order
                     </span>
-                    <span class="text-sm sm:text-base font-black text-black dark:text-white mt-0.5">{{ $b->orders_count }}</span>
+                    <span class="text-xs sm:text-base font-black text-black dark:text-white mt-0.5">{{ $b->orders_count }}</span>
                 </a>
                 <a href="{{ route('cash.index', ['branch_id' => $b->id]) }}"
                    title="Lihat buku kas {{ $b->clean_name }}"
-                   class="p-3 bg-amber-100 dark:bg-amber-950/40 hover:bg-amber-200/80 dark:hover:bg-amber-950/60 border-[1.5px] border-black dark:border-slate-700 rounded-xl text-center transition-all flex flex-col justify-center cursor-pointer shadow-[1.5px_1.5px_0px_0px_#000] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
-                    <span class="text-[10px] font-black uppercase text-slate-700 dark:text-amber-400">Kas Laci</span>
-                    <span class="text-sm font-black text-black dark:text-white mt-0.5 whitespace-nowrap">Rp {{ number_format($b->cash_balance, 0, ',', '.') }}</span>
+                   class="p-2.5 sm:p-3 bg-amber-100 dark:bg-amber-950/40 hover:bg-amber-200/80 dark:hover:bg-amber-950/60 border-[1.5px] border-black dark:border-slate-700 rounded-xl text-center transition-all flex flex-col justify-center cursor-pointer shadow-[1.5px_1.5px_0px_0px_#000] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
+                    <span class="text-[9px] sm:text-[10px] font-black uppercase text-slate-700 dark:text-amber-400">Kas Laci</span>
+                    <span class="text-[11px] sm:text-sm font-black text-black dark:text-white mt-0.5 whitespace-nowrap tabular-nums">Rp {{ number_format($b->cash_balance, 0, ',', '.') }}</span>
                 </a>
             </div>
         </div>

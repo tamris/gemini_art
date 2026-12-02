@@ -31,7 +31,7 @@
 
     <!-- Top Simple Bar -->
     <header class="bg-white dark:bg-[#0c1222] border-b-2 border-slate-900 dark:border-slate-800 px-4 py-3 shadow-[0px_2px_0px_0px_#0f172a] dark:shadow-[0px_2px_0px_0px_#000000]">
-        <div class="max-w-4xl mx-auto flex items-center justify-between">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 bg-amber-200 dark:bg-amber-300 border-2 border-slate-900 dark:border-slate-700 rounded-xl shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] flex items-center justify-center font-black text-sm text-slate-900">
                     GA
@@ -52,7 +52,7 @@
     <main class="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-6">
 
         <!-- Top Banner Order Info -->
-        <div class="neo-box p-6 bg-amber-100/70 dark:bg-[#0c1222] border-2 border-slate-900 dark:border-slate-700 rounded-2xl shadow-[4px_4px_0px_0px_#0f172a] dark:shadow-[4px_4px_0px_0px_#000000]">
+        <div class="neo-box p-4 sm:p-6 bg-amber-100/70 dark:bg-[#0c1222] border-2 border-slate-900 dark:border-slate-700 rounded-2xl shadow-[4px_4px_0px_0px_#0f172a] dark:shadow-[4px_4px_0px_0px_#000000]">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <span class="text-[11px] font-black uppercase text-amber-900 dark:text-amber-400 tracking-wider block">
@@ -88,7 +88,7 @@
                 <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 hidden sm:inline-block">Format: Print-Ready Original</span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 text-xs">
                 <div class="p-3.5 bg-amber-100/90 dark:bg-amber-950/40 border-[1.5px] border-slate-900 dark:border-slate-700 rounded-xl space-y-1 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
                     <span class="text-[10px] font-black text-amber-950 dark:text-amber-400 uppercase tracking-wider block">Jumlah Cetak (Qty)</span>
                     <span class="text-base font-black text-amber-950 dark:text-amber-300 font-mono">
@@ -117,7 +117,7 @@
                     </span>
                 </div>
 
-                <div class="p-3.5 bg-slate-50 dark:bg-slate-900 border-[1.5px] border-slate-900 dark:border-slate-700 rounded-xl space-y-1 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] sm:col-span-2 lg:col-span-4">
+                <div class="p-3.5 bg-slate-50 dark:bg-slate-900 border-[1.5px] border-slate-900 dark:border-slate-700 rounded-xl space-y-1 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] col-span-2 lg:col-span-4">
                     <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">Catatan Finishing / Brief</span>
                     <p class="text-xs font-semibold text-slate-900 dark:text-slate-200 leading-relaxed whitespace-pre-line">
                         {{ $job->brief_notes ?: 'Tidak ada catatan khusus.' }}

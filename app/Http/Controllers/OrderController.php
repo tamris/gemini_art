@@ -305,9 +305,13 @@ class OrderController extends Controller
                 'work_status' => 'in_progress',
             ]);
 
+            $assignedDesignerId = $user->isOwner()
+                ? (!empty($data['designer_id']) ? (int) $data['designer_id'] : null)
+                : $user->id;
+
             $designJob = DesignJob::create([
                 'order_id' => $order->id,
-                'designer_id' => $data['designer_id'] ?? null,
+                'designer_id' => $assignedDesignerId,
                 'title' => $data['title'],
                 'design_fee' => (float) ($data['design_fee'] ?? 0),
                 'dimensions' => $data['dimensions'] ?? null,

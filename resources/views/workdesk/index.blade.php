@@ -15,11 +15,11 @@
     </div>
 
     <!-- Filter Bar (Instant Auto-Filter) -->
-    <div class="neo-box p-4 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] relative overflow-visible z-20">
-        <form method="GET" action="{{ route('workdesk.index') }}" data-auto-submit class="flex flex-wrap items-center gap-3">
+    <div class="neo-box p-3.5 sm:p-4 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] relative overflow-visible z-20">
+        <form method="GET" action="{{ route('workdesk.index') }}" data-auto-submit class="grid grid-cols-1 sm:flex sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
             
             @if(Auth::user()->isOwner())
-            <div class="min-w-[190px]">
+            <div class="w-full sm:w-auto sm:min-w-[190px]">
                 @php
                     $workdeskBranchOpts = ['' => 'Semua Cabang'];
                     foreach($branches as $b) {
@@ -30,7 +30,7 @@
             </div>
             @endif
 
-            <div class="min-w-[190px]">
+            <div class="w-full sm:w-auto sm:min-w-[190px]">
                 <x-neo-select 
                     name="status" 
                     :value="request('status')"
@@ -44,12 +44,12 @@
                 />
             </div>
 
-            <label class="h-10 flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100 cursor-pointer bg-white dark:bg-[#0c1222] border-[1.5px] border-slate-300 dark:border-slate-600 rounded-xl px-3.5 shadow-[1.5px_1.5px_0px_0px_#e2e8f0] dark:shadow-[2px_2px_0px_0px_#334155] hover:border-slate-800 dark:hover:border-slate-400 transition-colors select-none">
+            <label class="h-10 flex items-center justify-center sm:justify-start gap-2 text-xs font-bold text-slate-800 dark:text-slate-100 cursor-pointer bg-white dark:bg-[#0c1222] border-[1.5px] border-slate-300 dark:border-slate-600 rounded-xl px-3.5 shadow-[1.5px_1.5px_0px_0px_#e2e8f0] dark:shadow-[2px_2px_0px_0px_#334155] hover:border-slate-800 dark:hover:border-slate-400 transition-colors select-none">
                 <input type="checkbox" name="my_jobs" value="1" {{ request('my_jobs') ? 'checked' : '' }} class="neo-checkbox">
                 <span>Hanya Tiket Saya</span>
             </label>
 
-            <a href="{{ route('workdesk.index') }}" class="h-10 neo-btn {{ request()->anyFilled(['branch_id', 'status', 'my_jobs']) ? 'bg-amber-200 hover:bg-amber-300 text-slate-900 dark:bg-amber-300 dark:text-slate-950 border-slate-800 font-black' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 font-bold' }} text-xs px-3.5 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] flex items-center gap-1.5 transition-all">
+            <a href="{{ route('workdesk.index') }}" class="h-10 neo-btn {{ request()->anyFilled(['branch_id', 'status', 'my_jobs']) ? 'bg-amber-200 hover:bg-amber-300 text-slate-900 dark:bg-amber-300 dark:text-slate-950 border-slate-800 font-black' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 font-bold' }} text-xs px-3.5 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] flex items-center justify-center gap-1.5 transition-all">
                 <x-icon name="rotate-ccw" class="w-3.5 h-3.5" />
                 <span>Reset Filter</span>
             </a>
@@ -117,10 +117,14 @@
                             {{ $job->deadline_at ? $job->deadline_at->format('d M, H:i') : '-' }}
                         </span>
                     </div>
+                    @php
+                        $effectiveDesigner = $job->designer
+                            ?: ($job->order->creator && $job->order->creator->isDesigner() ? $job->order->creator : null);
+                    @endphp
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Desainer</span>
-                        <span class="font-bold {{ $job->designer ? 'text-slate-800 dark:text-slate-200' : 'text-amber-700 dark:text-amber-400' }} truncate">
-                            {{ $job->designer ? $job->designer->name : 'Belum Ditugaskan' }}
+                        <span class="font-bold {{ $effectiveDesigner ? 'text-slate-800 dark:text-slate-200' : 'text-amber-700 dark:text-amber-400' }} truncate">
+                            {{ $effectiveDesigner ? $effectiveDesigner->name : 'Belum Ditugaskan' }}
                         </span>
                     </div>
                 </div>
@@ -153,7 +157,7 @@
                     <span>Upload Final</span>
                 </button>
 
-                @if(!$job->designer_id || $job->designer_id !== Auth::id())
+                @if(!$effectiveDesigner || $effectiveDesigner->id !== Auth::id())
                 <form method="POST" action="{{ route('workdesk.claim', $job->id) }}" class="shrink-0">
                     @csrf
                     <button type="submit"

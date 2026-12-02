@@ -49,18 +49,18 @@
             @endif
         </h1>
 
-        <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto shrink-0">
+        <div class="flex flex-wrap items-center justify-between sm:justify-start gap-2 sm:gap-2.5 w-full sm:w-auto self-start sm:self-auto shrink-0">
             <!-- Active vs Trash Segmented Switcher -->
             <div class="inline-flex items-center h-10 p-1 gap-1 bg-white dark:bg-[#0c1222] border-[1.5px] border-slate-900 dark:border-slate-700 rounded-xl shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000]">
                 <a href="{{ $activeTabUrl }}"
-                   class="h-full inline-flex items-center gap-1.5 px-3.5 rounded-lg text-xs font-black transition-all {{ !$isTrashView ? 'bg-amber-300 text-slate-950 border border-slate-900 shadow-[1px_1px_0px_0px_#0f172a]' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' }}">
-                    <x-icon name="archive" class="w-3.5 h-3.5" />
+                   class="h-full inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 rounded-lg text-xs font-black transition-all {{ !$isTrashView ? 'bg-amber-300 text-slate-950 border border-slate-900 shadow-[1px_1px_0px_0px_#0f172a]' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' }}">
+                    <x-icon name="archive" class="w-3.5 h-3.5 shrink-0" />
                     <span>Arsip Aktif</span>
                 </a>
 
                 <a href="{{ $trashTabUrl }}"
-                   class="h-full inline-flex items-center gap-1.5 px-3.5 rounded-lg text-xs font-black transition-all {{ $isTrashView ? 'bg-rose-300 dark:bg-rose-500/30 text-slate-950 dark:text-rose-200 border border-slate-900 dark:border-rose-500/60 shadow-[1px_1px_0px_0px_#0f172a]' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' }}">
-                    <x-icon name="trash2" class="w-3.5 h-3.5" />
+                   class="h-full inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 rounded-lg text-xs font-black transition-all {{ $isTrashView ? 'bg-rose-300 dark:bg-rose-500/30 text-slate-950 dark:text-rose-200 border border-slate-900 dark:border-rose-500/60 shadow-[1px_1px_0px_0px_#0f172a]' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' }}">
+                    <x-icon name="trash2" class="w-3.5 h-3.5 shrink-0" />
                     <span>Sampah</span>
                     @if($trashCount > 0)
                         <span class="px-1.5 py-0.2 rounded font-mono text-[10px] {{ $isTrashView ? 'bg-white/90 text-rose-900 dark:bg-rose-950 dark:text-rose-200' : 'bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300' }}">
@@ -72,65 +72,61 @@
 
             <!-- Cloud Storage Capsule (Exact same h-10 height & styling) -->
             <div title="Total ruang terpakai di Cloud Storage"
-                 class="inline-flex items-center h-10 gap-2 px-3.5 bg-amber-100/80 dark:bg-amber-950/40 border-[1.5px] border-slate-900 dark:border-slate-700 rounded-xl shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000] text-xs shrink-0">
-                <x-icon name="hard-drive" class="w-3.5 h-3.5 text-amber-800 dark:text-amber-400" />
+                 class="inline-flex items-center h-10 gap-1.5 sm:gap-2 px-3 sm:px-3.5 bg-amber-100/80 dark:bg-amber-950/40 border-[1.5px] border-slate-900 dark:border-slate-700 rounded-xl shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000] text-xs shrink-0">
+                <x-icon name="hard-drive" class="w-3.5 h-3.5 text-amber-800 dark:text-amber-400 shrink-0" />
                 <span class="font-black text-amber-950 dark:text-white font-mono">{{ $fmtTotal }}</span>
             </div>
         </div>
     </div>
 
-    @if($isTrashView)
-        <div class="rounded-2xl px-4 py-3 bg-rose-50/90 dark:bg-rose-950/30 border-[1.5px] border-rose-700/60 dark:border-rose-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-rose-950 dark:text-rose-200">
-            <div class="flex items-start gap-2.5 min-w-0">
-                <x-icon name="info" class="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-400" />
-                <div class="font-medium leading-relaxed">
-                    Berkas di <strong>Sampah</strong> masih tersimpan di cloud (<strong class="font-mono">{{ $fmtTrash }}</strong>).
-                    @if(Auth::user()->isOwner())
-                        Pulihkan jika salah hapus, atau hapus permanen untuk membebaskan ruang.
-                    @else
-                        Anda dapat memulihkan berkas yang salah dihapus; hapus permanen hanya oleh <strong>Owner</strong>.
-                    @endif
-                </div>
+    @if($isTrashView && $trashCount > 0)
+        <div class="rounded-2xl px-3.5 sm:px-4 py-3 bg-rose-50/90 dark:bg-rose-950/30 border-[1.5px] border-rose-700/60 dark:border-rose-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 text-xs text-rose-950 dark:text-rose-200">
+            <div class="flex items-center justify-between sm:justify-start gap-2 min-w-0">
+                <span class="inline-flex items-center gap-2 font-black">
+                    <x-icon name="trash2" class="w-4 h-4 shrink-0 text-rose-700 dark:text-rose-400" />
+                    <span>{{ $trashCount }} Berkas di Sampah</span>
+                </span>
+                <span class="px-2 py-0.5 rounded-md bg-white/80 dark:bg-rose-950/80 border border-rose-300 dark:border-rose-700/70 font-mono text-[11px] font-black text-rose-800 dark:text-rose-200 shrink-0">
+                    {{ $fmtTrash }}
+                </span>
             </div>
 
-            @if($trashCount > 0)
-                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0 self-start sm:self-auto">
-                    <form method="POST" action="{{ route('archive.restore-all', array_filter(['branch_id' => request('branch_id')])) }}">
-                        @csrf
-                        <button type="submit"
-                                title="Pulihkan semua berkas di Sampah"
-                                class="neo-btn bg-emerald-300 hover:bg-emerald-400 text-slate-950 text-xs py-1.5 px-3 font-black inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shadow-[2px_2px_0px_0px_#0f172a] dark:border-slate-700 dark:shadow-[2px_2px_0px_0px_#000000]">
-                            <x-icon name="rotate-ccw" class="w-3.5 h-3.5" />
-                            <span>Pulihkan Semua</span>
-                        </button>
-                    </form>
+            <div class="grid {{ Auth::user()->isOwner() ? 'grid-cols-2' : 'grid-cols-1' }} sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
+                <form method="POST" action="{{ route('archive.restore-all', array_filter(['branch_id' => request('branch_id')])) }}" class="w-full sm:w-auto">
+                    @csrf
+                    <button type="submit"
+                            title="Pulihkan semua berkas di Sampah"
+                            class="w-full sm:w-auto neo-btn bg-emerald-300 hover:bg-emerald-400 text-slate-950 text-xs py-2 sm:py-1.5 px-3 font-black inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-[2px_2px_0px_0px_#0f172a] dark:border-slate-700 dark:shadow-[2px_2px_0px_0px_#000000]">
+                        <x-icon name="rotate-ccw" class="w-3.5 h-3.5 shrink-0" />
+                        <span>Pulihkan Semua</span>
+                    </button>
+                </form>
 
-                    @if(Auth::user()->isOwner())
-                        <button type="button"
-                                onclick="openDeleteAssetModal({
-                                    mode: 'empty_trash',
-                                    action: '{{ route('archive.empty-trash', array_filter(['branch_id' => request('branch_id')])) }}',
-                                    fileName: '{{ $trashCount }} berkas di Sampah{{ request('branch_id') ? ' (cabang terpilih)' : '' }}',
-                                    fileSize: '{{ $fmtTrash }} akan dibebaskan'
-                                })"
-                                class="neo-btn bg-rose-400 hover:bg-rose-500 dark:bg-rose-600 dark:hover:bg-rose-500 text-slate-950 dark:text-white text-xs py-1.5 px-3 font-black inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shadow-[2px_2px_0px_0px_#0f172a] dark:border-slate-700 dark:shadow-[2px_2px_0px_0px_#000000]">
-                            <x-icon name="trash2" class="w-3.5 h-3.5" />
-                            <span>Kosongkan Sampah</span>
-                        </button>
-                    @endif
-                </div>
-            @endif
+                @if(Auth::user()->isOwner())
+                    <button type="button"
+                            onclick="openDeleteAssetModal({
+                                mode: 'empty_trash',
+                                action: '{{ route('archive.empty-trash', array_filter(['branch_id' => request('branch_id')])) }}',
+                                fileName: '{{ $trashCount }} berkas di Sampah{{ request('branch_id') ? ' (cabang terpilih)' : '' }}',
+                                fileSize: '{{ $fmtTrash }} akan dibebaskan'
+                            })"
+                            class="w-full sm:w-auto neo-btn bg-rose-400 hover:bg-rose-500 dark:bg-rose-600 dark:hover:bg-rose-500 text-slate-950 dark:text-white text-xs py-2 sm:py-1.5 px-3 font-black inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer shadow-[2px_2px_0px_0px_#0f172a] dark:border-slate-700 dark:shadow-[2px_2px_0px_0px_#000000]">
+                        <x-icon name="trash2" class="w-3.5 h-3.5 shrink-0" />
+                        <span>Kosongkan Sampah</span>
+                    </button>
+                @endif
+            </div>
         </div>
     @endif
 
     <!-- Filter Card (Instant Auto-Filter) -->
     <div class="neo-box p-3.5 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] relative overflow-visible z-20">
-        <form method="GET" action="{{ route('archive.index') }}" data-auto-submit class="flex flex-col md:flex-row md:items-end gap-2.5">
+        <form method="GET" action="{{ route('archive.index') }}" data-auto-submit class="grid grid-cols-12 md:flex md:flex-row md:items-end gap-2.5 items-end">
             @if($isTrashView)
                 <input type="hidden" name="view" value="trash">
             @endif
 
-            <div class="flex-1 min-w-0">
+            <div class="col-span-12 md:flex-1 min-w-0">
                 <label class="block text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Cari File / Order</label>
                 <div class="flex items-center h-10 rounded-xl border-[1.5px] border-slate-300 dark:border-slate-700 shadow-[1.5px_1.5px_0px_0px_#e2e8f0] dark:shadow-[1.5px_1.5px_0px_0px_#000000] focus-within:border-slate-800 dark:focus-within:border-amber-400 focus-within:shadow-[2.5px_2.5px_0px_0px_#0f172a] bg-white dark:bg-slate-900 transition-all overflow-hidden">
                     <button type="submit" aria-label="Cari" class="h-full pl-3 pr-2 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-amber-400 flex items-center justify-center shrink-0 cursor-pointer transition-colors">
@@ -152,7 +148,7 @@
             </div>
 
             @if(Auth::user()->isOwner())
-            <div class="w-full md:w-44 shrink-0">
+            <div class="col-span-6 md:w-44 shrink-0">
                 <label class="block text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Cabang</label>
                 @php
                     $archiveBranchOpts = ['' => 'Semua Cabang'];
@@ -164,7 +160,7 @@
             </div>
             @endif
 
-            <div class="w-full md:w-52 shrink-0">
+            <div class="{{ Auth::user()->isOwner() ? 'col-span-6' : 'col-span-8' }} md:w-52 shrink-0">
                 <label class="block text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Tipe File</label>
                 <x-neo-select
                     name="file_type"
@@ -178,9 +174,9 @@
                 />
             </div>
 
-            <div class="shrink-0">
-                <a href="{{ $resetUrl }}" class="w-full md:w-auto h-10 neo-btn {{ request()->anyFilled(['search', 'branch_id', 'file_type']) ? 'bg-amber-200 dark:bg-amber-300 dark:text-slate-950 hover:bg-amber-300 text-slate-900 border-slate-800 font-black' : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 text-slate-600 font-bold dark:border-slate-700' }} text-xs px-4 whitespace-nowrap shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] flex items-center justify-center gap-1.5 transition-all">
-                    <x-icon name="rotate-ccw" class="w-3.5 h-3.5" />
+            <div class="{{ Auth::user()->isOwner() ? 'col-span-12' : 'col-span-4' }} md:w-auto shrink-0">
+                <a href="{{ $resetUrl }}" class="w-full md:w-auto h-10 neo-btn {{ request()->anyFilled(['search', 'branch_id', 'file_type']) ? 'bg-amber-200 dark:bg-amber-300 dark:text-slate-950 hover:bg-amber-300 text-slate-900 border-slate-800 font-black' : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 text-slate-600 font-bold dark:border-slate-700' }} text-xs px-3 sm:px-4 whitespace-nowrap shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] flex items-center justify-center gap-1.5 transition-all">
+                    <x-icon name="rotate-ccw" class="w-3.5 h-3.5 shrink-0" />
                     <span>Reset</span>
                 </a>
             </div>

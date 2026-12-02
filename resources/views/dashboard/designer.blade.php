@@ -7,14 +7,14 @@
 
     <!-- Active Design Jobs in Progress -->
     <div>
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-black text-black dark:text-white flex items-center gap-2.5">
-                <div class="w-7 h-7 bg-amber-300 border-[1.5px] border-black rounded-lg flex items-center justify-center text-black shadow-[1px_1px_0px_0px_#000]">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-base sm:text-lg font-black text-black dark:text-white flex items-center gap-2.5">
+                <div class="w-7 h-7 bg-amber-300 border-[1.5px] border-black rounded-lg flex items-center justify-center text-black shadow-[1px_1px_0px_0px_#000] shrink-0">
                     <x-icon name="clock" class="w-4 h-4" />
                 </div>
                 <span>Antrean Desain ({{ $inProgressJobs->count() }})</span>
             </h2>
-            <a href="{{ route('workdesk.index') }}" class="text-xs font-extrabold text-blue-600 dark:text-sky-400 hover:underline">
+            <a href="{{ route('workdesk.index') }}" class="text-xs font-extrabold text-blue-600 dark:text-sky-400 hover:underline whitespace-nowrap">
                 Buka Workdesk &rarr;
             </a>
         </div>
@@ -103,15 +103,15 @@
     </div>
 
     <!-- Ready to Print Section -->
-    <div class="neo-box p-5 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000]">
-        <div class="flex items-center justify-between pb-3 border-b-[1.5px] border-slate-200 dark:border-slate-800 mb-4">
+    <div class="neo-box p-4 sm:p-5 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000]">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-[1.5px] border-slate-200 dark:border-slate-800 mb-4">
             <div class="flex items-center gap-2.5">
-                <div class="w-7 h-7 bg-emerald-300 border-[1.5px] border-black rounded-lg flex items-center justify-center text-black shadow-[1px_1px_0px_0px_#000]">
+                <div class="w-7 h-7 bg-emerald-300 border-[1.5px] border-black rounded-lg flex items-center justify-center text-black shadow-[1px_1px_0px_0px_#000] shrink-0">
                     <x-icon name="printer" class="w-4 h-4" />
                 </div>
-                <h2 class="font-black text-base text-black dark:text-white">Siap Cetak ({{ $readyJobs->count() }})</h2>
+                <h2 class="font-black text-sm sm:text-base text-black dark:text-white">Siap Cetak ({{ $readyJobs->count() }})</h2>
             </div>
-            <a href="{{ route('archive.index') }}" class="text-xs font-extrabold text-blue-600 dark:text-sky-400 hover:underline">
+            <a href="{{ route('archive.index') }}" class="text-xs font-extrabold text-blue-600 dark:text-sky-400 hover:underline whitespace-nowrap">
                 Arsip Cloud &rarr;
             </a>
         </div>
@@ -187,7 +187,7 @@
 
                 <div>
                     <label class="block text-xs font-black uppercase text-black dark:text-white mb-1">Pilih File (PDF, TIFF, JPG, CDR, PSD, ZIP)</label>
-                    <input type="file" name="files[]" multiple required class="neo-input text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-2 file:border-black file:bg-amber-300 file:font-black file:text-xs cursor-pointer">
+                    <input type="file" name="files[]" multiple required class="neo-input text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-2 file:border-black dark:file:border-slate-700 file:bg-amber-300 dark:file:bg-amber-400 file:font-black file:text-xs file:text-slate-950 cursor-pointer">
                     <div class="selected-files-preview mt-2 hidden text-xs bg-slate-50 dark:bg-slate-900 border-2 border-black dark:border-slate-700 rounded-xl p-2.5 space-y-1.5 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#000000]"></div>
                     <p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold mt-1">
                         Aset otomatis tersimpan aman di cloud storage.

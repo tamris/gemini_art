@@ -18,38 +18,38 @@
     </div>
 
     <!-- Quick Stats Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="neo-box p-4 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000]">
-            <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block mb-1">Total Staf</span>
-            <div class="flex items-baseline justify-between">
-                <span class="text-2xl font-black text-black dark:text-white">{{ $totalStaff }}</span>
-                <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">{{ $totalActive }} aktif</span>
+    <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div class="neo-box p-3 sm:p-4 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000]">
+            <span class="text-[9px] sm:text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block mb-1 truncate">Total Staf</span>
+            <div class="flex flex-wrap items-baseline justify-between gap-1">
+                <span class="text-xl sm:text-2xl font-black text-black dark:text-white">{{ $totalStaff }}</span>
+                <span class="text-[10px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-400">{{ $totalActive }} aktif</span>
             </div>
         </div>
 
-        <div class="neo-box p-4 bg-emerald-50 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000]">
-            <span class="text-[10px] font-black uppercase text-emerald-800 dark:text-emerald-400 block mb-1">Kasir Aktif</span>
-            <div class="flex items-baseline justify-between">
-                <span class="text-2xl font-black text-emerald-950 dark:text-white">{{ $totalCashiers }}</span>
-                <span class="text-xs font-bold text-emerald-800 dark:text-emerald-400">Orang</span>
+        <div class="neo-box p-3 sm:p-4 bg-emerald-50 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000]">
+            <span class="text-[9px] sm:text-[10px] font-black uppercase text-emerald-800 dark:text-emerald-400 block mb-1 truncate">Kasir Aktif</span>
+            <div class="flex flex-wrap items-baseline justify-between gap-1">
+                <span class="text-xl sm:text-2xl font-black text-emerald-950 dark:text-white">{{ $totalCashiers }}</span>
+                <span class="text-[10px] sm:text-xs font-bold text-emerald-800 dark:text-emerald-400">Orang</span>
             </div>
         </div>
 
-        <div class="neo-box p-4 bg-blue-50 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000]">
-            <span class="text-[10px] font-black uppercase text-blue-800 dark:text-sky-400 block mb-1">Desainer Aktif</span>
-            <div class="flex items-baseline justify-between">
-                <span class="text-2xl font-black text-blue-950 dark:text-white">{{ $totalDesigners }}</span>
-                <span class="text-xs font-bold text-blue-800 dark:text-sky-400">Orang</span>
+        <div class="neo-box p-3 sm:p-4 bg-blue-50 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000]">
+            <span class="text-[9px] sm:text-[10px] font-black uppercase text-blue-800 dark:text-sky-400 block mb-1 truncate">Desainer Aktif</span>
+            <div class="flex flex-wrap items-baseline justify-between gap-1">
+                <span class="text-xl sm:text-2xl font-black text-blue-950 dark:text-white">{{ $totalDesigners }}</span>
+                <span class="text-[10px] sm:text-xs font-bold text-blue-800 dark:text-sky-400">Orang</span>
             </div>
         </div>
     </div>
 
     <!-- Filter Card (Instant Auto-Filter with Neo-Select) -->
-    <div class="neo-box p-4 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] relative overflow-visible z-20">
-        <form method="GET" action="{{ route('users.index') }}" data-auto-submit class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+    <div class="neo-box p-3.5 sm:p-4 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] relative overflow-visible z-20">
+        <form method="GET" action="{{ route('users.index') }}" data-auto-submit class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3 items-end">
             
             <!-- Search input -->
-            <div class="lg:col-span-2">
+            <div class="col-span-2 md:col-span-3 lg:col-span-2">
                 <label class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">Cari Staf</label>
                 <div class="flex items-center h-10 rounded-xl border-[1.5px] border-slate-300 dark:border-slate-700 shadow-[1.5px_1.5px_0px_0px_#e2e8f0] dark:shadow-[1.5px_1.5px_0px_0px_#000000] focus-within:border-slate-800 dark:focus-within:border-amber-400 focus-within:shadow-[2.5px_2.5px_0px_0px_#0f172a] bg-white dark:bg-slate-900 transition-all overflow-hidden">
                     <button type="submit" aria-label="Cari" class="h-full pl-3 pr-2 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-amber-400 flex items-center justify-center shrink-0 cursor-pointer transition-colors">
@@ -101,7 +101,7 @@
             </div>
 
             <!-- Reset Filter Action -->
-            <div>
+            <div class="col-span-2 md:col-span-1 lg:col-span-1">
                 <a href="{{ route('users.index') }}" 
                    title="Reset semua filter"
                    class="w-full h-10 neo-btn {{ request()->anyFilled(['search', 'branch_id', 'role', 'is_active']) ? 'bg-amber-200 dark:bg-amber-300 dark:text-slate-950 hover:bg-amber-300 text-slate-900 border-slate-800 font-black' : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 text-slate-600 font-bold dark:border-slate-700' }} text-xs px-3 flex items-center justify-center gap-1.5 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] transition-all">
@@ -116,7 +116,110 @@
     <!-- Filter Results Live Container -->
     <div id="filter-results-container">
         <div class="neo-box bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 overflow-hidden shadow-[3px_3px_0px_0px_#0f172a] dark:shadow-[3px_3px_0px_0px_#000000]">
-            <div class="overflow-x-auto">
+            <!-- Mobile Card View (< md) -->
+            <div class="md:hidden divide-y divide-black/15 dark:divide-slate-800">
+                @forelse($users as $u)
+                <div class="p-3.5 space-y-2.5 {{ ! $u->is_active ? 'bg-slate-50/60 dark:bg-slate-900/60 opacity-75' : '' }}">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-start gap-2.5 min-w-0">
+                            <div class="w-9 h-9 rounded-xl border-[1.5px] border-slate-800 dark:border-slate-700 flex items-center justify-center font-black text-xs shrink-0 shadow-[1px_1px_0px_0px_#0f172a] dark:shadow-[1px_1px_0px_0px_#000000] {{ $u->avatar_color_class }}">
+                                {{ $u->initials }}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="font-black text-sm text-black dark:text-white flex flex-wrap items-center gap-1.5 leading-snug">
+                                    <span class="truncate">{{ $u->name }}</span>
+                                    @if($u->id === Auth::id())
+                                        <span class="text-[9px] font-black uppercase bg-amber-300 dark:bg-amber-400 text-slate-950 border border-slate-800 dark:border-slate-700 px-1 rounded">Saya</span>
+                                    @endif
+                                </div>
+                                <div class="text-[11px] font-mono text-slate-600 dark:text-slate-400 break-all mt-0.5">
+                                    {{ $u->email }}
+                                </div>
+                                @if($u->phone)
+                                    <div class="text-[11px] text-slate-500 dark:text-slate-400 font-bold mt-0.5 flex items-center gap-1">
+                                        <x-icon name="phone" class="w-2.5 h-2.5 shrink-0" />
+                                        <span>{{ $u->phone }}</span>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                        <div class="shrink-0">
+                            @if($u->is_active)
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-emerald-800 dark:border-emerald-700 bg-emerald-100 dark:bg-emerald-950/50 text-emerald-950 dark:text-emerald-300 font-black text-[10px]">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                                    <span>Aktif</span>
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-slate-500 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-400 font-bold text-[10px]">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                                    <span>Nonaktif</span>
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-800">
+                        <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-bold {{ $u->role_badge_class }}">
+                                {{ $u->role_label }}
+                            </span>
+                            @if($u->branch)
+                                <span class="font-mono font-black text-[10px] px-2 py-0.5 rounded border border-black dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-200">
+                                    {{ $u->branch->code }} &bull; {{ $u->branch->clean_name }}
+                                </span>
+                            @else
+                                <span class="text-[10px] font-bold text-purple-900 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/40 border border-purple-300 dark:border-purple-800 px-2 py-0.5 rounded-lg inline-flex items-center gap-1">
+                                    <x-icon name="building-2" class="w-3 h-3" />
+                                    <span>Pusat</span>
+                                </span>
+                            @endif
+                        </div>
+
+                        <div class="inline-flex items-center gap-1.5 shrink-0">
+                            <button type="button"
+                                    onclick="document.getElementById('edit-user-modal-{{ $u->id }}').showModal()"
+                                    title="Edit data staf & mutasi cabang"
+                                    aria-label="Edit Staf"
+                                    class="w-8 h-8 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-white shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] flex items-center justify-center transition-all cursor-pointer">
+                                <x-icon name="pencil" class="w-3.5 h-3.5" />
+                            </button>
+                            <button type="button"
+                                    onclick="document.getElementById('reset-password-modal-{{ $u->id }}').showModal()"
+                                    title="Reset password staf ini"
+                                    aria-label="Reset Password"
+                                    class="w-8 h-8 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 bg-amber-200 dark:bg-amber-400 text-slate-900 dark:text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] flex items-center justify-center transition-all cursor-pointer">
+                                <x-icon name="key" class="w-3.5 h-3.5" />
+                            </button>
+                            @if($u->id !== Auth::id())
+                            <button type="button"
+                                    onclick="document.getElementById('toggle-status-modal-{{ $u->id }}').showModal()"
+                                    title="{{ $u->is_active ? 'Nonaktifkan akun staf ini' : 'Aktifkan kembali akun staf ini' }}"
+                                    aria-label="{{ $u->is_active ? 'Nonaktifkan akun' : 'Aktifkan kembali akun' }}"
+                                    class="w-8 h-8 rounded-lg border-[1.5px] border-slate-800 dark:border-slate-700 {{ $u->is_active ? 'bg-rose-100 hover:bg-rose-200 dark:bg-rose-950/40 text-rose-900 dark:text-rose-300' : 'bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-300' }} shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] flex items-center justify-center transition-all cursor-pointer">
+                                @if($u->is_active)
+                                    <x-icon name="user-x" class="w-3.5 h-3.5" />
+                                @else
+                                    <x-icon name="user-check" class="w-3.5 h-3.5" />
+                                @endif
+                            </button>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+                @empty
+                <div class="py-10 px-4 text-center text-slate-500 dark:text-slate-400 space-y-2">
+                    <x-icon name="users" class="w-8 h-8 mx-auto text-slate-400" />
+                    <p class="font-bold text-sm text-slate-800 dark:text-white">Tidak ada data staf yang cocok</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Coba ubah kata kunci pencarian atau bersihkan filter di atas.</p>
+                    <a href="{{ route('users.index') }}" class="inline-block mt-2 neo-btn bg-slate-200 dark:bg-slate-800 dark:text-slate-200 text-xs py-1.5 px-3">
+                        Bersihkan Filter
+                    </a>
+                </div>
+                @endforelse
+            </div>
+
+            <!-- Tablet & Desktop Table (>= md) -->
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left text-xs">
                     <thead>
                         <tr class="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-black uppercase tracking-wider">
