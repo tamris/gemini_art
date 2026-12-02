@@ -20,6 +20,11 @@ class User extends Authenticatable
         'password',
         'role',
         'is_active',
+        'last_seen_version',
+    ];
+
+    protected $attributes = [
+        'is_active' => true,
     ];
 
     protected $hidden = [

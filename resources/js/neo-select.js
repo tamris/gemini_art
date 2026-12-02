@@ -80,6 +80,9 @@ export function handleLiveFilter(form, options = {}) {
                 curReset.className = newReset.className;
             }
 
+            // Sync auxiliary dynamic elements outside #filter-results-container (e.g. period date range, print header)
+            syncLiveElements(doc);
+
             // Smooth fade-in
             resultsContainer.style.transition = 'opacity 180ms ease';
             resultsContainer.style.opacity = '1';
@@ -572,6 +575,17 @@ document.addEventListener('submit', (e) => {
 });
 
 // Support browser back/forward buttons with seamless live sync
+function syncLiveElements(doc) {
+    document.querySelectorAll('[data-live-sync]').forEach(el => {
+        const key = el.getAttribute('data-live-sync');
+        if (!key) return;
+        const incoming = doc.querySelector(`[data-live-sync="${CSS.escape(key)}"]`);
+        if (incoming) {
+            el.innerHTML = incoming.innerHTML;
+        }
+    });
+}
+
 window.addEventListener('popstate', () => {
     const resultsContainer = document.getElementById('filter-results-container');
     if (!resultsContainer) return;
@@ -589,6 +603,7 @@ window.addEventListener('popstate', () => {
         const newResults = doc.getElementById('filter-results-container');
         if (newResults) {
             resultsContainer.innerHTML = newResults.innerHTML;
+            syncLiveElements(doc);
             if (window.refreshIcons) window.refreshIcons();
 
             // Sync form elements back to URL query params

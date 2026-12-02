@@ -145,26 +145,30 @@ class FinancialReportController extends Controller
         $profitMargin = $netRealProfitMargin;
         $netCashFlow = $totalCashIn - $totalCashOut;
 
-        // 4. Payment Channel Breakdown (Kas Masuk per Saluran)
-        $cashInCash = (float) (clone $baseMovementQuery)->where('type', 'in')->where('payment_method', 'cash')->sum('amount');
-        $cashInQris = (float) (clone $baseMovementQuery)->where('type', 'in')->where('payment_method', 'qris')->sum('amount');
-        $cashInTransfer = (float) (clone $baseMovementQuery)->where('type', 'in')->where('payment_method', 'transfer')->sum('amount');
+        // 4. Payment Channel Breakdown (Khusus pembayaran omset penjualan agar 100% klop dengan Total Omset)
+        $revenueMovementQuery = (clone $baseMovementQuery)
+            ->where('type', 'in')
+            ->whereIn('category', ['order_dp', 'order_settlement', 'retail_pos']);
+
+        $cashInCash = (float) (clone $revenueMovementQuery)->where('payment_method', 'cash')->sum('amount');
+        $cashInQris = (float) (clone $revenueMovementQuery)->where('payment_method', 'qris')->sum('amount');
+        $cashInTransfer = (float) (clone $revenueMovementQuery)->where('payment_method', 'transfer')->sum('amount');
 
         $paymentSplit = [
             'cash' => [
                 'label' => 'Tunai (Kas Laci)',
                 'amount' => $cashInCash,
-                'percentage' => $totalCashIn > 0 ? round(($cashInCash / $totalCashIn) * 100, 1) : 0,
+                'percentage' => $totalRevenue > 0 ? round(($cashInCash / $totalRevenue) * 100, 1) : 0,
             ],
             'qris' => [
                 'label' => 'QRIS Dinamis',
                 'amount' => $cashInQris,
-                'percentage' => $totalCashIn > 0 ? round(($cashInQris / $totalCashIn) * 100, 1) : 0,
+                'percentage' => $totalRevenue > 0 ? round(($cashInQris / $totalRevenue) * 100, 1) : 0,
             ],
             'transfer' => [
                 'label' => 'Transfer Bank',
                 'amount' => $cashInTransfer,
-                'percentage' => $totalCashIn > 0 ? round(($cashInTransfer / $totalCashIn) * 100, 1) : 0,
+                'percentage' => $totalRevenue > 0 ? round(($cashInTransfer / $totalRevenue) * 100, 1) : 0,
             ],
         ];
 

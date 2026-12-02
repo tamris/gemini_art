@@ -244,9 +244,15 @@ dialog {
     overflow: visible !important;
 }
 
+dialog:modal {
+    overscroll-behavior: contain;
+}
+
 dialog::backdrop {
     background-color: rgba(15, 23, 42, 0.45);
     backdrop-filter: blur(4px);
+    overflow: hidden;
+    overscroll-behavior: contain;
 }
 
 .dark dialog::backdrop {

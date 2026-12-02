@@ -67,10 +67,10 @@
         @endif
 
         <!-- Error Notifications -->
-        @if($errors->any())
+        @if(session('error') || $errors->any())
             <div class="mb-4 p-3 bg-rose-50 dark:bg-rose-950/40 border-[1.5px] border-rose-500/80 dark:border-rose-500/50 rounded-xl text-xs font-bold text-rose-950 dark:text-rose-300 flex items-center gap-2.5 shadow-[1.5px_1.5px_0px_0px_#e11d48] dark:shadow-[1.5px_1.5px_0px_0px_#000000]">
                 <x-icon name="alert-triangle" class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
-                <span>{{ $errors->first() }}</span>
+                <span>{{ session('error') ?? $errors->first() }}</span>
             </div>
         @endif
 

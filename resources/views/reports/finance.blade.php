@@ -29,7 +29,7 @@
                     <p class="text-xs text-slate-600 font-medium">Laporan Keuangan & Rekapitulasi Laba Rugi Operasional</p>
                 </div>
             </div>
-            <div class="text-right text-xs text-slate-600">
+            <div data-live-sync="finance-print-header" class="text-right text-xs text-slate-600">
                 <div>Periode: <strong>{{ $periodLabel }}</strong></div>
                 <div>Cabang: <strong>{{ $selectedBranch ? $selectedBranch->name : 'Konsolidasi Seluruh Cabang' }}</strong></div>
                 <div>Dicetak: {{ now()->translatedFormat('d F Y, H:i') }}</div>
@@ -193,7 +193,7 @@
             </div>
 
             <div class="ml-auto hidden md:flex items-center text-[11px] font-bold text-slate-500 dark:text-slate-400 h-[40px]">
-                <span>{{ $startDate->translatedFormat('d M Y') }} &ndash; {{ $endDate->translatedFormat('d M Y') }}</span>
+                <span data-live-sync="finance-period-range">{{ $startDate->translatedFormat('d M Y') }} &ndash; {{ $endDate->translatedFormat('d M Y') }}</span>
             </div>
 
         </form>
@@ -489,18 +489,19 @@
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
                     <tr class="bg-slate-100 dark:bg-slate-900 border-b-2 border-slate-900 dark:border-slate-800 font-black text-slate-800 dark:text-slate-200 uppercase text-[11px]">
-                        <th class="py-3 px-4">Cabang</th>
-                        <th class="py-3 px-4 text-right">Omset</th>
-                        <th class="py-3 px-4 text-right">Beban</th>
-                        <th class="py-3 px-4 text-right">Laba Bersih</th>
-                        <th class="py-3 px-4 text-right">Saldo Kas Laci</th>
-                        <th class="py-3 px-4 text-right">Piutang Aktif</th>
+                        <th class="py-3 px-4 whitespace-nowrap">Cabang</th>
+                        <th class="py-3 px-4 text-right whitespace-nowrap">Omset</th>
+                        <th class="py-3 px-4 text-right whitespace-nowrap">HPP / Modal</th>
+                        <th class="py-3 px-4 text-right whitespace-nowrap">Beban</th>
+                        <th class="py-3 px-4 text-right whitespace-nowrap">Laba Bersih</th>
+                        <th class="py-3 px-4 text-right whitespace-nowrap">Saldo Kas Laci</th>
+                        <th class="py-3 px-4 text-right whitespace-nowrap">Piutang Aktif</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 font-medium">
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 font-medium tabular-nums">
                     @foreach($branchComparison as $comp)
                     <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                        <td class="py-3.5 px-4">
+                        <td class="py-3.5 px-4 whitespace-nowrap">
                             <div class="font-black text-slate-900 dark:text-white text-sm flex items-center gap-2">
                                 <span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 border border-slate-400 dark:border-slate-700 font-mono text-[10px] text-slate-900 dark:text-slate-200">
                                     {{ $comp['branch']->code }}
@@ -508,19 +509,22 @@
                                 <span>{{ $comp['branch']->clean_name }}</span>
                             </div>
                         </td>
-                        <td class="py-3.5 px-4 text-right font-black text-emerald-800 dark:text-emerald-400">
+                        <td class="py-3.5 px-4 text-right font-black text-emerald-800 dark:text-emerald-400 whitespace-nowrap">
                             Rp {{ number_format($comp['revenue'], 0, ',', '.') }}
                         </td>
-                        <td class="py-3.5 px-4 text-right font-bold text-rose-800 dark:text-rose-400">
+                        <td class="py-3.5 px-4 text-right font-bold text-amber-800 dark:text-amber-400 whitespace-nowrap">
+                            Rp {{ number_format($comp['cogs'], 0, ',', '.') }}
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-bold text-rose-800 dark:text-rose-400 whitespace-nowrap">
                             Rp {{ number_format($comp['expense'], 0, ',', '.') }}
                         </td>
-                        <td class="py-3.5 px-4 text-right font-black {{ $comp['profit'] >= 0 ? 'text-cyan-900 dark:text-cyan-400' : 'text-rose-900 dark:text-rose-400' }}">
+                        <td class="py-3.5 px-4 text-right font-black whitespace-nowrap {{ $comp['profit'] >= 0 ? 'text-cyan-900 dark:text-cyan-400' : 'text-rose-900 dark:text-rose-400' }}">
                             {{ $comp['profit'] >= 0 ? '+' : '' }} Rp {{ number_format($comp['profit'], 0, ',', '.') }}
                         </td>
-                        <td class="py-3.5 px-4 text-right font-bold text-slate-900 dark:text-white">
+                        <td class="py-3.5 px-4 text-right font-bold text-slate-900 dark:text-white whitespace-nowrap">
                             Rp {{ number_format($comp['cash_balance'], 0, ',', '.') }}
                         </td>
-                        <td class="py-3.5 px-4 text-right font-bold text-amber-900 dark:text-amber-400">
+                        <td class="py-3.5 px-4 text-right font-bold text-amber-900 dark:text-amber-400 whitespace-nowrap">
                             Rp {{ number_format($comp['receivables'], 0, ',', '.') }}
                         </td>
                     </tr>

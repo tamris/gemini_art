@@ -372,15 +372,23 @@
                 <div>
                     <strong class="text-slate-700 dark:text-slate-200">Gemini Art Multi-Cabang</strong> &bull; ERP Percetakan & Studio Desain
                 </div>
-                <div class="text-[11px] text-slate-400 dark:text-slate-500">
-                    &copy; {{ date('Y') }} Gemini Art. Hak cipta dilindungi.
+                <div class="flex items-center gap-2 text-[11px] text-slate-400 dark:text-slate-500">
+                    <button type="button"
+                            onclick="window.openWhatsNewModal && window.openWhatsNewModal()"
+                            title="Lihat catatan pembaruan"
+                            class="font-mono font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:underline underline-offset-4 cursor-pointer transition-colors">
+                        v{{ config('changelog.version', '1.1.0') }}
+                    </button>
+                    <span aria-hidden="true">&bull;</span>
+                    <span>&copy; {{ date('Y') }} Gemini Art. Hak cipta dilindungi.</span>
                 </div>
             </div>
         </footer>
 
     </div>
 
-    <!-- Quick Role Switcher Modal (Accessible Native <dialog>) -->
+    @if(app()->environment(['local', 'testing']))
+    <!-- Quick Role Switcher Modal (Local/Testing Only) -->
     <dialog id="quick-switch-modal" closedby="any" class="p-0 bg-transparent max-w-md w-full m-auto border-none outline-none overflow-visible">
         <div class="neo-box p-6 bg-white dark:bg-[#0c1222] w-full mx-auto shadow-[4px_4px_0px_0px_#0f172a] dark:shadow-[4px_4px_0px_0px_#000000] rounded-2xl border-2 border-slate-900 dark:border-slate-700 overflow-visible">
             <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800 mb-4">
@@ -434,12 +442,16 @@
             </div>
         </div>
     </dialog>
+    @endif
 
     <!-- Global Vendor Dispatch Modal -->
     <x-vendor-dispatch-modal />
 
     <!-- Global Delete Asset Confirmation Modal -->
     <x-delete-asset-modal />
+
+    <!-- Global What's New / Release Notes Modal -->
+    <x-whats-new-modal />
 
     <!-- Global File Preview Modal (Soft Neo-Brutalism Lightbox) -->
     <dialog id="file-preview-modal" closedby="any" class="p-0 bg-transparent max-w-4xl w-full m-auto border-none outline-none overflow-visible">

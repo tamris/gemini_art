@@ -11,6 +11,8 @@ use App\Http\Controllers\PosController;
 use App\Http\Controllers\WorkdeskController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VendorShareController;
+use App\Http\Controllers\WhatsNewController;
+use App\Http\Middleware\EnforceDailySessionCutoff;
 use Illuminate\Support\Facades\Route;
 
 // Public Vendor Share & Download Portal (No login needed for print vendor)
@@ -28,9 +30,10 @@ Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/quick-login', [AuthController::class, 'quickLogin'])->name('quick-login');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Authenticated System Routes
-Route::middleware(['auth'])->group(function () {
+// Authenticated System Routes (Protected by Daily Security Session Cutoff & Active Account Check)
+Route::middleware(['auth', EnforceDailySessionCutoff::class])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/whats-new/acknowledge', [WhatsNewController::class, 'acknowledge'])->name('whats-new.acknowledge');
 
     // Orders Management
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');

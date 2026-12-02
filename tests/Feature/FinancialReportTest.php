@@ -326,4 +326,69 @@ class FinancialReportTest extends TestCase
         $res->assertSee('1 order belum isi HPP');
         $res->assertSee('Lengkapi HPP');
     }
+
+    public function test_payment_split_excludes_initial_balance_and_branch_comparison_displays_hpp_column(): void
+    {
+        // Initial cash drawer balance (NOT sales revenue)
+        CashMovement::create([
+            'branch_id' => $this->branchA->id,
+            'user_id' => $this->cashierA->id,
+            'type' => 'in',
+            'amount' => 1000000,
+            'payment_method' => 'cash',
+            'category' => 'initial_balance',
+            'notes' => 'Modal Kas Awal',
+        ]);
+
+        // Actual sales revenue: 100k cash + 300k transfer = 400k totalRevenue
+        CashMovement::create([
+            'branch_id' => $this->branchA->id,
+            'user_id' => $this->cashierA->id,
+            'type' => 'in',
+            'amount' => 100000,
+            'payment_method' => 'cash',
+            'category' => 'retail_pos',
+            'notes' => 'POS Tunai',
+        ]);
+
+        $order = Order::create([
+            'branch_id' => $this->branchA->id,
+            'user_id' => $this->cashierA->id,
+            'order_number' => 'KTR-SPLIT-001',
+            'customer_name' => 'Pelanggan Transfer',
+            'order_type' => 'design_printing',
+            'total_amount' => 300000,
+            'total_cost' => 180000,
+            'paid_amount' => 300000,
+            'payment_status' => 'paid',
+            'work_status' => 'completed',
+        ]);
+
+        CashMovement::create([
+            'branch_id' => $this->branchA->id,
+            'order_id' => $order->id,
+            'user_id' => $this->cashierA->id,
+            'type' => 'in',
+            'amount' => 300000,
+            'payment_method' => 'transfer',
+            'category' => 'order_settlement',
+            'notes' => 'Transfer Lunas',
+        ]);
+
+        $res = $this->actingAs($this->owner)->get(route('reports.finance', ['period' => 'this_month']));
+        $res->assertOk();
+        $res->assertViewHas('totalRevenue', 400000.0);
+
+        $split = $res->viewData('paymentSplit');
+        $this->assertSame(100000.0, $split['cash']['amount']);
+        $this->assertSame(25.0, $split['cash']['percentage']);
+        $this->assertSame(0.0, $split['qris']['amount']);
+        $this->assertSame(300000.0, $split['transfer']['amount']);
+        $this->assertSame(75.0, $split['transfer']['percentage']);
+        $this->assertSame(400000.0, $split['cash']['amount'] + $split['qris']['amount'] + $split['transfer']['amount']);
+
+        // Branch comparison table renders the HPP / Modal column & value
+        $res->assertSee('HPP / Modal');
+        $res->assertSee('Rp 180.000');
+    }
 }

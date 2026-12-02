@@ -38,6 +38,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Daily Security Session Cutoff (WIB)
+    |--------------------------------------------------------------------------
+    |
+    | Automatically ends authenticated sessions (including Remember Me) after
+    | the configured daily cutoff time so shared cashier/designer PCs require
+    | a fresh login each morning before store opening.
+    |
+    */
+
+    'daily_cutoff_enabled' => filter_var(env('SESSION_DAILY_CUTOFF_ENABLED', true), FILTER_VALIDATE_BOOL),
+
+    'daily_cutoff_time' => env('SESSION_DAILY_CUTOFF_TIME', '05:00'),
+
+    'daily_cutoff_timezone' => env('SESSION_DAILY_CUTOFF_TIMEZONE', 'Asia/Jakarta'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Session Encryption
     |--------------------------------------------------------------------------
     |

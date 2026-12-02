@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\EnforceDailySessionCutoff;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,7 +16,10 @@ class AuthController extends Controller
             return redirect()->route('dashboard');
         }
 
-        $demoUsers = User::with('branch')->get();
+        $demoUsers = app()->environment(['local', 'testing'])
+            ? User::with('branch')->get()
+            : collect();
+
         return view('auth.login', compact('demoUsers'));
     }
 
@@ -34,6 +39,8 @@ class AuthController extends Controller
 
         if (Auth::attempt(array_merge($credentials, ['is_active' => true]), $request->boolean('remember'))) {
             $request->session()->regenerate();
+            $this->stampSessionLoginTime($request);
+
             return redirect()->intended(route('dashboard'))
                 ->with('success', 'Selamat datang kembali, ' . Auth::user()->name . '!');
         }
@@ -45,10 +52,22 @@ class AuthController extends Controller
 
     public function quickLogin(Request $request)
     {
+        if (!app()->environment(['local', 'testing'])) {
+            abort(404);
+        }
+
         $request->validate(['user_id' => 'required|exists:users,id']);
         $user = User::findOrFail($request->user_id);
+
+        if (!$user->is_active) {
+            return back()->withErrors([
+                'email' => 'Akun staf ini telah dinonaktifkan oleh Owner.',
+            ]);
+        }
+
         Auth::login($user);
         $request->session()->regenerate();
+        $this->stampSessionLoginTime($request);
 
         return redirect()->route('dashboard')
             ->with('success', 'Berhasil beralih akun sebagai: ' . $user->name . ' (' . strtoupper($user->role) . ')');
@@ -62,5 +81,14 @@ class AuthController extends Controller
 
         return redirect()->route('login')
             ->with('info', 'Anda telah keluar dari sistem.');
+    }
+
+    protected function stampSessionLoginTime(Request $request): void
+    {
+        $tz = (string) config('session.daily_cutoff_timezone', 'Asia/Jakarta');
+        $request->session()->put(
+            EnforceDailySessionCutoff::SESSION_LOGIN_KEY,
+            Carbon::now($tz)->timestamp
+        );
     }
 }
