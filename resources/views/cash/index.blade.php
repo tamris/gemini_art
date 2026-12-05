@@ -22,8 +22,8 @@
         </button>
     </div>
 
-    <!-- 4 Summary Metrics Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+    <!-- 4 Summary Metrics Cards (Auto-synced live with active filters) -->
+    <div data-live-sync="cash-summary-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         
         <!-- Saldo Kas Aktif Laci (Khusus Tunai) -->
         <div class="p-3.5 sm:p-5 bg-amber-100 dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 rounded-xl shadow-[4px_4px_0px_0px_#000] dark:shadow-[4px_4px_0px_0px_#000000]">
@@ -34,7 +34,7 @@
                 </svg>
             </div>
             <div class="text-lg sm:text-2xl font-black text-black dark:text-white tracking-tight tabular-nums">
-                Rp {{ number_format($currentBalance, 0, ',', '.') }}
+                {{ $currentBalance < 0 ? '-' : '' }}Rp {{ number_format(abs($currentBalance), 0, ',', '.') }}
             </div>
             <div class="mt-2 text-[10px] sm:text-[11px] font-bold text-slate-700 dark:text-slate-400 truncate">
                 Khusus Tunai · {{ $selectedBranch ? $selectedBranch->clean_name : 'Seluruh Cabang' }}
@@ -50,7 +50,7 @@
                 </svg>
             </div>
             <div class="text-lg sm:text-2xl font-black text-sky-900 dark:text-sky-400 tracking-tight tabular-nums">
-                Rp {{ number_format($nonCashBalance, 0, ',', '.') }}
+                {{ $nonCashBalance < 0 ? '-' : '' }}Rp {{ number_format(abs($nonCashBalance), 0, ',', '.') }}
             </div>
             <div class="mt-2 text-[10px] sm:text-[11px] font-bold text-sky-900 dark:text-slate-400 truncate">
                 QRIS & Transfer Bank

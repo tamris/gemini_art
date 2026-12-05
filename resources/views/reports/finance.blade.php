@@ -4,60 +4,265 @@
 
 @section('content')
 <style>
-    @media print {
-        .no-print, aside, header, footer, #sidebar-backdrop { display: none !important; }
-        body { background: white !important; padding: 0 !important; color: #0f172a !important; }
-        .main-content, main, .print-container { padding: 0 !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; }
-        .neo-box, .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; border-radius: 8px !important; }
-        .print-header { display: block !important; }
-        @page { size: A4 portrait; margin: 12mm 14mm; }
+    .finance-print-doc {
+        display: none;
     }
-    .print-header { display: none; }
+
+    @media print {
+        html,
+        body,
+        html.dark,
+        html.dark body,
+        #main-content-wrapper,
+        #main-content,
+        main,
+        .print-container,
+        #filter-results-container {
+            display: block !important;
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            padding-left: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-height: auto !important;
+            overflow: visible !important;
+            box-shadow: none !important;
+            color-scheme: light !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        .no-print,
+        .finance-screen-only,
+        aside,
+        header,
+        footer,
+        #sidebar-backdrop,
+        dialog {
+            display: none !important;
+        }
+
+        .finance-print-doc {
+            display: block !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+            font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important;
+            font-size: 10px !important;
+            line-height: 1.45 !important;
+        }
+
+        .finance-print-doc * {
+            box-shadow: none !important;
+            text-shadow: none !important;
+        }
+
+        .fpd-header {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: flex-start !important;
+            padding-bottom: 10px !important;
+            margin-bottom: 14px !important;
+            border-bottom: 2px solid #0f172a !important;
+        }
+
+        .fpd-brand {
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+        }
+
+        .fpd-logo {
+            width: 34px !important;
+            height: 34px !important;
+            border-radius: 5px !important;
+            background: #0f172a !important;
+            color: #ffffff !important;
+            font-weight: 800 !important;
+            font-size: 13px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            letter-spacing: 0.5px !important;
+        }
+
+        .fpd-kpi-grid {
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+            margin-bottom: 14px !important;
+        }
+
+        .fpd-kpi-box {
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 4px !important;
+            padding: 8px 10px !important;
+            background: #f8fafc !important;
+        }
+
+        .fpd-section {
+            margin-bottom: 14px !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+        }
+
+        .fpd-section-allow-break {
+            margin-bottom: 14px !important;
+        }
+
+        .fpd-section-title {
+            font-size: 10px !important;
+            font-weight: 800 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.6px !important;
+            color: #0f172a !important;
+            margin-bottom: 5px !important;
+            padding-bottom: 3px !important;
+            border-bottom: 1px solid #cbd5e1 !important;
+        }
+
+        .fpd-table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            font-size: 9.5px !important;
+            background: #ffffff !important;
+        }
+
+        .fpd-table th {
+            background: #f1f5f9 !important;
+            color: #0f172a !important;
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            font-size: 8.5px !important;
+            letter-spacing: 0.4px !important;
+            padding: 6px 8px !important;
+            border-top: 1px solid #94a3b8 !important;
+            border-bottom: 1px solid #94a3b8 !important;
+            text-align: left !important;
+        }
+
+        .fpd-table td {
+            padding: 5px 8px !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            color: #1e293b !important;
+            vertical-align: middle !important;
+        }
+
+        .fpd-table tr.fpd-group td {
+            background: #f8fafc !important;
+            font-weight: 700 !important;
+            color: #0f172a !important;
+            font-size: 9px !important;
+            letter-spacing: 0.3px !important;
+            padding-top: 6px !important;
+            padding-bottom: 6px !important;
+        }
+
+        .fpd-table tr.fpd-subtotal td {
+            background: #f1f5f9 !important;
+            font-weight: 700 !important;
+            color: #0f172a !important;
+            border-top: 1px solid #94a3b8 !important;
+            border-bottom: 1px solid #94a3b8 !important;
+        }
+
+        .fpd-table tr.fpd-total-profit td {
+            background: #ecfdf5 !important;
+            color: #065f46 !important;
+            font-weight: 800 !important;
+            font-size: 10px !important;
+            border-top: 1.5px solid #0f172a !important;
+            border-bottom: 2px solid #0f172a !important;
+            padding-top: 7px !important;
+            padding-bottom: 7px !important;
+        }
+
+        .fpd-table tr.fpd-total-loss td {
+            background: #fff1f2 !important;
+            color: #9f1239 !important;
+            font-weight: 800 !important;
+            font-size: 10px !important;
+            border-top: 1.5px solid #0f172a !important;
+            border-bottom: 2px solid #0f172a !important;
+            padding-top: 7px !important;
+            padding-bottom: 7px !important;
+        }
+
+        .fpd-num {
+            text-align: right !important;
+            font-variant-numeric: tabular-nums !important;
+            white-space: nowrap !important;
+        }
+
+        .fpd-center {
+            text-align: center !important;
+        }
+
+        .fpd-green {
+            color: #047857 !important;
+            font-weight: 700 !important;
+        }
+
+        .fpd-red {
+            color: #be123c !important;
+            font-weight: 700 !important;
+        }
+
+        .fpd-muted {
+            color: #64748b !important;
+        }
+
+        .fpd-footer {
+            margin-top: 16px !important;
+            padding-top: 8px !important;
+            border-top: 1px solid #cbd5e1 !important;
+            display: flex !important;
+            justify-content: space-between !important;
+            font-size: 8.5px !important;
+            color: #64748b !important;
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 12mm 14mm;
+        }
+    }
 </style>
 
 <div class="print-container space-y-6">
 
-    <!-- Print-Only Formal Header -->
-    <div class="print-header pb-4 mb-4 border-b-2 border-slate-900">
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-slate-900 text-white font-black text-lg flex items-center justify-center">
-                    GA
-                </div>
-                <div>
-                    <h1 class="text-xl font-black text-slate-950 uppercase tracking-tight">GEMINI ART MULTI-CABANG</h1>
-                    <p class="text-xs text-slate-600 font-medium">Laporan Keuangan & Rekapitulasi Laba Rugi Operasional</p>
-                </div>
-            </div>
-            <div data-live-sync="finance-print-header" class="text-right text-xs text-slate-600">
-                <div>Periode: <strong>{{ $periodLabel }}</strong></div>
-                <div>Cabang: <strong>{{ $selectedBranch ? $selectedBranch->name : 'Konsolidasi Seluruh Cabang' }}</strong></div>
-                <div>Dicetak: {{ now()->translatedFormat('d F Y, H:i') }}</div>
-            </div>
-        </div>
-    </div>
-
     <!-- Header Section (Screen Only) -->
-    <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Laporan Keuangan & Laba Rugi</h1>
+    <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">Laporan Keuangan & Laba Rugi</h1>
 
-        <div class="flex items-center gap-2">
+        <div class="grid grid-cols-2 sm:flex sm:flex-nowrap items-center gap-2 w-full sm:w-auto shrink-0">
+            <div data-live-sync="finance-export-btn" class="w-full sm:w-auto">
+                <a href="{{ route('reports.finance.export-excel', request()->query()) }}"
+                   title="Unduh Laporan Keuangan dalam format Excel (.xlsx)"
+                   class="w-full sm:w-auto neo-btn bg-emerald-400 hover:bg-emerald-300 dark:bg-emerald-400 dark:hover:bg-emerald-300 dark:border-slate-800 text-xs py-2 px-3 sm:px-3.5 font-black text-slate-950 flex items-center justify-center gap-1.5 cursor-pointer shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000] whitespace-nowrap">
+                    <x-icon name="file-spreadsheet" class="w-4 h-4 text-slate-950 shrink-0" />
+                    <span>Unduh Excel</span>
+                </a>
+            </div>
             <button onclick="window.print()" 
-                    class="neo-btn bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700 text-xs py-2 px-4 font-black text-white flex items-center gap-2 cursor-pointer shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000]">
-                <x-icon name="printer" class="w-4 h-4 text-amber-300" />
-                <span>Cetak / Unduh PDF</span>
+                    title="Cetak atau simpan sebagai PDF"
+                    class="w-full sm:w-auto neo-btn bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700 text-xs py-2 px-3 sm:px-4 font-black text-white flex items-center justify-center gap-1.5 cursor-pointer shadow-[2px_2px_0px_0px_#0f172a] dark:shadow-[2px_2px_0px_0px_#000000] whitespace-nowrap">
+                <x-icon name="printer" class="w-4 h-4 text-amber-300 shrink-0" />
+                <span>Cetak / PDF</span>
             </button>
         </div>
     </div>
 
     <!-- Filter Bar (Screen Only - Auto Instant Filter) -->
-    <div class="no-print neo-box p-4 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] relative overflow-visible z-20">
-        <form method="GET" action="{{ route('reports.finance') }}" data-auto-submit class="flex flex-wrap items-end gap-3">
+    <div class="no-print neo-box p-3.5 sm:p-4 bg-white dark:bg-[#0c1222] border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000] relative overflow-visible z-20">
+        <form method="GET" action="{{ route('reports.finance') }}" data-auto-submit class="grid grid-cols-2 sm:flex sm:flex-wrap items-end gap-2.5 sm:gap-3">
             
             <!-- Filter Cabang (Owner Only) -->
             @if(Auth::user()->isOwner())
-            <div class="w-full sm:w-60">
-                <label class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">Cabang</label>
+            <div class="col-span-1 sm:w-56">
+                <label class="block text-[10px] sm:text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Cabang</label>
                 @php
                     $finBranchOpts = ['' => 'Semua Cabang'];
                     foreach($branches as $b) {
@@ -69,8 +274,8 @@
             @endif
 
             <!-- Filter Periode Cepat -->
-            <div class="w-full sm:w-56">
-                <label class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">Rentang Waktu</label>
+            <div class="{{ Auth::user()->isOwner() ? 'col-span-1' : 'col-span-2' }} sm:w-52">
+                <label class="block text-[10px] sm:text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Rentang Waktu</label>
                 <x-neo-select 
                     name="period" 
                     id="period-selector"
@@ -82,17 +287,18 @@
                         'today' => 'Hari Ini',
                         'this_week' => 'Minggu Ini',
                         'this_year' => 'Tahun Ini',
-                        'custom' => 'Pilih Rentang Tanggal Bebas...',
+                        'custom' => 'Pilih Tanggal...',
                     ]" 
                 />
             </div>
 
             <!-- Custom Date Range Pickers (Bespoke Soft Neo-Datepicker) -->
-            <div id="custom-date-container" class="{{ $period === 'custom' ? 'flex' : 'hidden' }} flex-wrap items-end gap-3 w-full sm:w-auto">
+            <div id="custom-date-container" class="{{ $period === 'custom' ? '' : 'hidden' }} col-span-2 sm:w-auto">
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-end gap-2.5 sm:gap-3">
                 
                 <!-- Dari Tanggal -->
-                <div class="relative w-full sm:w-44" data-neo-datepicker-container data-mode="date" data-placeholder="Dari Tanggal...">
-                    <label class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">Dari</label>
+                <div class="relative sm:w-40" data-neo-datepicker-container data-mode="date" data-placeholder="Dari Tanggal...">
+                    <label class="block text-[10px] sm:text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Dari</label>
                     <input type="hidden" name="date_from" value="{{ request('date_from', $startDate->format('Y-m-d')) }}">
 
                     <button type="button" 
@@ -136,8 +342,8 @@
                 </div>
 
                 <!-- Sampai Tanggal -->
-                <div class="relative w-full sm:w-44" data-neo-datepicker-container data-mode="date" data-placeholder="Sampai Tanggal...">
-                    <label class="block text-[11px] font-black uppercase text-slate-800 dark:text-slate-300 mb-1 tracking-wider">Sampai</label>
+                <div class="relative sm:w-40" data-neo-datepicker-container data-mode="date" data-placeholder="Sampai Tanggal...">
+                    <label class="block text-[10px] sm:text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Sampai</label>
                     <input type="hidden" name="date_to" value="{{ request('date_to', $endDate->format('Y-m-d')) }}">
 
                     <button type="button" 
@@ -149,8 +355,8 @@
                         <x-icon name="calendar" class="w-3.5 h-3.5 text-slate-500 shrink-0 stroke-[2.5]" />
                     </button>
 
-                    <!-- Popover -->
-                    <div data-datepicker-popover class="hidden absolute top-[calc(100%+6px)] left-0 z-50 bg-white dark:bg-[#0c1222] border-2 border-slate-900 dark:border-slate-700 rounded-2xl shadow-[4px_4px_0px_0px_#0f172a] dark:shadow-[4px_4px_0px_0px_#000000] overflow-hidden select-none w-[235px]">
+                    <!-- Popover (right-aligned on small phone so it never clips off-screen) -->
+                    <div data-datepicker-popover class="hidden absolute top-[calc(100%+6px)] right-0 sm:right-auto sm:left-0 z-50 bg-white dark:bg-[#0c1222] border-2 border-slate-900 dark:border-slate-700 rounded-2xl shadow-[4px_4px_0px_0px_#0f172a] dark:shadow-[4px_4px_0px_0px_#000000] overflow-hidden select-none w-[235px]">
                         <div class="h-10 px-3 bg-amber-300 border-b-2 border-slate-900 dark:border-slate-700 flex items-center justify-between shrink-0">
                             <button type="button" data-cal-prev class="w-6 h-6 rounded-md bg-white dark:bg-slate-800 border-[1.5px] border-slate-900 dark:border-slate-700 shadow-[1px_1px_0px_0px_#0f172a] hover:bg-slate-50 flex items-center justify-center cursor-pointer active:translate-x-[0.5px] active:translate-y-[0.5px]">
                                 <x-icon name="chevron-left" class="w-3.5 h-3.5 text-slate-900 dark:text-white stroke-[2.5]" />
@@ -180,20 +386,25 @@
                     </div>
                 </div>
 
+                </div>
             </div>
 
-            <!-- Reset Button (Compact) -->
-            <div class="w-full sm:w-auto">
-                <a href="{{ route('reports.finance') }}" 
-                   title="Reset Filter ke Default" 
-                   class="w-full sm:w-auto neo-btn {{ request()->anyFilled(['branch_id', 'date_from', 'date_to']) || (request('period') && request('period') !== 'this_month') ? 'bg-amber-200 dark:bg-amber-300 dark:text-slate-950 hover:bg-amber-300 text-slate-900 border-slate-800 font-black' : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 text-slate-600 font-bold dark:border-slate-700' }} text-xs py-2 px-3.5 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] flex items-center justify-center gap-1.5 transition-all h-[40px]">
-                    <x-icon name="rotate-ccw" class="w-3.5 h-3.5" />
-                    <span>Reset</span>
-                </a>
-            </div>
+            <!-- Mobile Footer Bar (Date Range left + Compact Reset right) | Unwraps seamlessly on sm+ -->
+            <div class="col-span-2 flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/80 dark:border-slate-800 sm:contents">
+                <!-- Reset Button (Compact) -->
+                <div class="order-2 sm:order-none shrink-0">
+                    <a href="{{ route('reports.finance') }}" 
+                       title="Reset Filter ke Default" 
+                       class="neo-btn {{ request()->anyFilled(['branch_id', 'date_from', 'date_to']) || (request('period') && request('period') !== 'this_month') ? 'bg-amber-200 dark:bg-amber-300 dark:text-slate-950 hover:bg-amber-300 text-slate-900 border-slate-800 font-black' : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 text-slate-600 font-bold dark:border-slate-700' }} text-xs py-1.5 sm:py-2 px-3 sm:px-3.5 shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] flex items-center justify-center gap-1.5 transition-all h-9 sm:h-[40px]">
+                        <x-icon name="rotate-ccw" class="w-3.5 h-3.5" />
+                        <span>Reset</span>
+                    </a>
+                </div>
 
-            <div class="w-full md:w-auto md:ml-auto flex items-center justify-end text-[11px] font-bold text-slate-500 dark:text-slate-400 md:h-[40px]">
-                <span data-live-sync="finance-period-range">{{ $startDate->translatedFormat('d M Y') }} &ndash; {{ $endDate->translatedFormat('d M Y') }}</span>
+                <div class="order-1 sm:order-none sm:ml-auto inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 sm:h-[40px] tabular-nums">
+                    <x-icon name="calendar" class="w-3.5 h-3.5 shrink-0" />
+                    <span data-live-sync="finance-period-range">{{ $startDate->translatedFormat('d M Y') }} &ndash; {{ $endDate->translatedFormat('d M Y') }}</span>
+                </div>
             </div>
 
         </form>
@@ -201,6 +412,271 @@
 
     <!-- Live Filter Results Container (Smooth Seamless Replacement) -->
     <div id="filter-results-container" class="space-y-6">
+
+        <!-- ================================================================ -->
+        <!-- DEDICATED CORPORATE PRINT / PDF LAYOUT (PURE LIGHT, NO BRUTALISM) -->
+        <!-- ================================================================ -->
+        <div class="finance-print-doc">
+            <!-- Formal Document Header -->
+            <div class="fpd-header">
+                <div class="fpd-brand">
+                    <div class="fpd-logo">GA</div>
+                    <div>
+                        <div style="font-size:14px; font-weight:800; color:#0f172a; letter-spacing:-0.2px;">GEMINI ART</div>
+                        <div style="font-size:9px; color:#475569;">Studio Desain &amp; Percetakan Multi-Cabang</div>
+                    </div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:12px; font-weight:800; color:#0f172a; letter-spacing:0.3px;">LAPORAN KEUANGAN &amp; LABA RUGI</div>
+                    <div style="font-size:9px; color:#334155; margin-top:2px;">
+                        Periode: <strong>{{ $periodLabel }}</strong> ({{ $startDate->translatedFormat('d M Y') }} &ndash; {{ $endDate->translatedFormat('d M Y') }})
+                    </div>
+                    <div style="font-size:9px; color:#334155;">
+                        Cabang: <strong>{{ $selectedBranch ? ($selectedBranch->code . ' - ' . $selectedBranch->name) : 'Konsolidasi Seluruh Cabang' }}</strong>
+                        &nbsp;&bull;&nbsp;
+                        Dicetak: {{ now('Asia/Jakarta')->translatedFormat('d F Y, H:i') }} WIB
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4-Column Executive KPI Strip -->
+            <div class="fpd-kpi-grid">
+                <div class="fpd-kpi-box">
+                    <div style="font-size:8px; font-weight:700; text-transform:uppercase; color:#64748b;">Total Omzet Penjualan</div>
+                    <div style="font-size:12.5px; font-weight:800; color:#0f172a; margin-top:2px; font-variant-numeric:tabular-nums;">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</div>
+                    <div style="font-size:8px; color:#64748b; margin-top:2px;">{{ $totalOrdersInPeriod }} order terbayar</div>
+                </div>
+                <div class="fpd-kpi-box">
+                    <div style="font-size:8px; font-weight:700; text-transform:uppercase; color:#64748b;">Laba Kotor (Gross)</div>
+                    <div style="font-size:12.5px; font-weight:800; color:#0f172a; margin-top:2px; font-variant-numeric:tabular-nums;">Rp {{ number_format($grossProfit, 0, ',', '.') }}</div>
+                    <div style="font-size:8px; color:#64748b; margin-top:2px;">Margin {{ $grossProfitMargin }}% &bull; HPP Rp {{ number_format($totalCogs, 0, ',', '.') }}</div>
+                </div>
+                <div class="fpd-kpi-box">
+                    <div style="font-size:8px; font-weight:700; text-transform:uppercase; color:#64748b;">Biaya Operasional</div>
+                    <div style="font-size:12.5px; font-weight:800; color:#be123c; margin-top:2px; font-variant-numeric:tabular-nums;">Rp {{ number_format($totalOperatingExpense, 0, ',', '.') }}</div>
+                    <div style="font-size:8px; color:#64748b; margin-top:2px;">Petty cash, refund &amp; lainnya</div>
+                </div>
+                <div class="fpd-kpi-box" style="background:{{ $netRealProfit >= 0 ? '#ecfdf5' : '#fff1f2' }} !important; border-color:{{ $netRealProfit >= 0 ? '#a7f3d0' : '#fecdd3' }} !important;">
+                    <div style="font-size:8px; font-weight:700; text-transform:uppercase; color:{{ $netRealProfit >= 0 ? '#065f46' : '#9f1239' }};">Laba Bersih Riil</div>
+                    <div style="font-size:12.5px; font-weight:800; color:{{ $netRealProfit >= 0 ? '#065f46' : '#9f1239' }}; margin-top:2px; font-variant-numeric:tabular-nums;">
+                        {{ $netRealProfit < 0 ? '-' : '' }}Rp {{ number_format(abs($netRealProfit), 0, ',', '.') }}
+                    </div>
+                    <div style="font-size:8px; color:{{ $netRealProfit >= 0 ? '#047857' : '#be123c' }}; margin-top:2px;">Margin Bersih {{ $netRealProfitMargin }}%</div>
+                </div>
+            </div>
+
+            <!-- Section 1: Profit & Loss Table -->
+            <div class="fpd-section">
+                <div class="fpd-section-title">1. Laporan Laba Rugi &amp; Arus Kas</div>
+                <table class="fpd-table">
+                    <thead>
+                        <tr>
+                            <th style="width:52%;">Uraian</th>
+                            <th class="fpd-num" style="width:22%;">Nominal (Rp)</th>
+                            <th class="fpd-num" style="width:12%;">Rasio</th>
+                            <th style="width:14%;">Catatan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="fpd-group"><td colspan="4">A. Pendapatan Usaha (Omzet Penjualan)</td></tr>
+                        <tr>
+                            <td style="padding-left:18px !important;">Pendapatan Order Desain &amp; Cetak (DP + Pelunasan)</td>
+                            <td class="fpd-num">Rp {{ number_format($orderRevenue, 0, ',', '.') }}</td>
+                            <td class="fpd-num fpd-muted">{{ $totalRevenue > 0 ? number_format(($orderRevenue / $totalRevenue) * 100, 1) . '%' : '0.0%' }}</td>
+                            <td class="fpd-muted">Tiket desain</td>
+                        </tr>
+                        <tr>
+                            <td style="padding-left:18px !important;">Pendapatan Kasir Ritel (POS)</td>
+                            <td class="fpd-num">Rp {{ number_format($retailPosRevenue, 0, ',', '.') }}</td>
+                            <td class="fpd-num fpd-muted">{{ $totalRevenue > 0 ? number_format(($retailPosRevenue / $totalRevenue) * 100, 1) . '%' : '0.0%' }}</td>
+                            <td class="fpd-muted">Penjualan POS</td>
+                        </tr>
+                        <tr class="fpd-subtotal">
+                            <td>Total Omzet Penjualan</td>
+                            <td class="fpd-num">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</td>
+                            <td class="fpd-num">100.0%</td>
+                            <td class="fpd-muted">Bruto</td>
+                        </tr>
+
+                        <tr class="fpd-group"><td colspan="4">B. Harga Pokok Penjualan (HPP / Modal Vendor)</td></tr>
+                        <tr>
+                            <td style="padding-left:18px !important;">HPP Proporsional (Biaya Modal Produksi / Vendor)</td>
+                            <td class="fpd-num">Rp {{ number_format($totalCogs, 0, ',', '.') }}</td>
+                            <td class="fpd-num fpd-muted">{{ $totalRevenue > 0 ? number_format(($totalCogs / $totalRevenue) * 100, 1) . '%' : '0.0%' }}</td>
+                            <td class="fpd-muted">{{ $incompleteCostOrdersCount > 0 ? $incompleteCostOrdersCount . ' blm diisi' : 'Lengkap' }}</td>
+                        </tr>
+                        <tr class="fpd-subtotal">
+                            <td>Laba Kotor (Gross Profit)</td>
+                            <td class="fpd-num">Rp {{ number_format($grossProfit, 0, ',', '.') }}</td>
+                            <td class="fpd-num">{{ $grossProfitMargin }}%</td>
+                            <td class="fpd-muted">Omzet - HPP</td>
+                        </tr>
+
+                        <tr class="fpd-group"><td colspan="4">C. Biaya Operasional &amp; Pengeluaran</td></tr>
+                        <tr>
+                            <td style="padding-left:18px !important;">Pengeluaran Operasional / Petty Cash</td>
+                            <td class="fpd-num">Rp {{ number_format($operationalExpense, 0, ',', '.') }}</td>
+                            <td class="fpd-num fpd-muted">{{ $totalRevenue > 0 ? number_format(($operationalExpense / $totalRevenue) * 100, 1) . '%' : '0.0%' }}</td>
+                            <td class="fpd-muted">Operasional</td>
+                        </tr>
+                        <tr>
+                            <td style="padding-left:18px !important;">Pengembalian Dana Pelanggan (Refund)</td>
+                            <td class="fpd-num">Rp {{ number_format($refundExpense, 0, ',', '.') }}</td>
+                            <td class="fpd-num fpd-muted">{{ $totalRevenue > 0 ? number_format(($refundExpense / $totalRevenue) * 100, 1) . '%' : '0.0%' }}</td>
+                            <td class="fpd-muted">Batal / refund</td>
+                        </tr>
+                        <tr>
+                            <td style="padding-left:18px !important;">Pengeluaran Lain-Lain</td>
+                            <td class="fpd-num">Rp {{ number_format($otherExpense, 0, ',', '.') }}</td>
+                            <td class="fpd-num fpd-muted">{{ $totalRevenue > 0 ? number_format(($otherExpense / $totalRevenue) * 100, 1) . '%' : '0.0%' }}</td>
+                            <td class="fpd-muted">Lain-lain</td>
+                        </tr>
+                        <tr class="fpd-subtotal">
+                            <td>Total Biaya Operasional</td>
+                            <td class="fpd-num fpd-red">Rp {{ number_format($totalOperatingExpense, 0, ',', '.') }}</td>
+                            <td class="fpd-num">{{ $totalRevenue > 0 ? number_format(($totalOperatingExpense / $totalRevenue) * 100, 1) . '%' : '0.0%' }}</td>
+                            <td class="fpd-muted">Total beban</td>
+                        </tr>
+
+                        <tr class="{{ $netRealProfit >= 0 ? 'fpd-total-profit' : 'fpd-total-loss' }}">
+                            <td>LABA BERSIH RIIL (NET PROFIT)</td>
+                            <td class="fpd-num">{{ $netRealProfit < 0 ? '-' : '' }}Rp {{ number_format(abs($netRealProfit), 0, ',', '.') }}</td>
+                            <td class="fpd-num">{{ $netRealProfitMargin }}%</td>
+                            <td>{{ $netRealProfit >= 0 ? 'Surplus' : 'Defisit' }}</td>
+                        </tr>
+
+                        <tr class="fpd-group"><td colspan="4">D. Ringkasan Arus Kas &amp; Piutang Berjalan</td></tr>
+                        <tr>
+                            <td style="padding-left:18px !important;">Pemasukan Non-Penjualan (Modal Awal / Lain-Lain)</td>
+                            <td class="fpd-num">Rp {{ number_format($otherIncome, 0, ',', '.') }}</td>
+                            <td class="fpd-num fpd-muted">-</td>
+                            <td class="fpd-muted">Non-omzet</td>
+                        </tr>
+                        <tr>
+                            <td style="padding-left:18px !important;">Total Kas Masuk / Total Kas Keluar</td>
+                            <td class="fpd-num">Rp {{ number_format($totalCashIn, 0, ',', '.') }} / Rp {{ number_format($totalCashOut, 0, ',', '.') }}</td>
+                            <td class="fpd-num fpd-muted">-</td>
+                            <td class="fpd-muted">Mutasi kas</td>
+                        </tr>
+                        <tr>
+                            <td style="padding-left:18px !important;">Arus Kas Bersih (Net Cash Flow)</td>
+                            <td class="fpd-num {{ $netCashFlow >= 0 ? 'fpd-green' : 'fpd-red' }}">{{ $netCashFlow < 0 ? '-' : '' }}Rp {{ number_format(abs($netCashFlow), 0, ',', '.') }}</td>
+                            <td class="fpd-num fpd-muted">-</td>
+                            <td class="fpd-muted">Masuk - Keluar</td>
+                        </tr>
+                        <tr>
+                            <td style="padding-left:18px !important;">Total Piutang Pelanggan Berjalan</td>
+                            <td class="fpd-num {{ $totalReceivables > 0 ? 'fpd-red' : 'fpd-green' }}">Rp {{ number_format($totalReceivables, 0, ',', '.') }}</td>
+                            <td class="fpd-num fpd-muted">{{ $unpaidOrdersCount }} order</td>
+                            <td class="fpd-muted">Belum lunas</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Section 2: Payment Channels -->
+            <div class="fpd-section">
+                <div class="fpd-section-title">2. Komposisi Metode Pembayaran Omzet</div>
+                <table class="fpd-table">
+                    <thead>
+                        <tr>
+                            <th style="width:52%;">Metode Pembayaran</th>
+                            <th class="fpd-num" style="width:28%;">Nominal (Rp)</th>
+                            <th class="fpd-num" style="width:20%;">Proporsi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($paymentSplit as $split)
+                        <tr>
+                            <td>{{ $split['label'] }}</td>
+                            <td class="fpd-num">Rp {{ number_format($split['amount'], 0, ',', '.') }}</td>
+                            <td class="fpd-num fpd-muted">{{ number_format($split['percentage'], 1) }}%</td>
+                        </tr>
+                        @endforeach
+                        <tr class="fpd-subtotal">
+                            <td>Total Penerimaan Omzet</td>
+                            <td class="fpd-num">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</td>
+                            <td class="fpd-num">100.0%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Section 3: Multi-Branch Comparison (Consolidation Only) -->
+            @if(!$branchId && count($branchComparison) > 0)
+            <div class="fpd-section">
+                <div class="fpd-section-title">3. Perbandingan Performa Antar Cabang</div>
+                <table class="fpd-table">
+                    <thead>
+                        <tr>
+                            <th>Cabang</th>
+                            <th class="fpd-num">Omzet</th>
+                            <th class="fpd-num">HPP</th>
+                            <th class="fpd-num">Biaya Ops</th>
+                            <th class="fpd-num">Laba Bersih</th>
+                            <th class="fpd-num">Saldo Laci</th>
+                            <th class="fpd-num">Piutang</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($branchComparison as $bComp)
+                        <tr>
+                            <td><strong>{{ $bComp['branch']->code }}</strong> &ndash; {{ $bComp['branch']->name }}</td>
+                            <td class="fpd-num">Rp {{ number_format($bComp['revenue'], 0, ',', '.') }}</td>
+                            <td class="fpd-num">Rp {{ number_format($bComp['cogs'], 0, ',', '.') }}</td>
+                            <td class="fpd-num">Rp {{ number_format($bComp['expense'], 0, ',', '.') }}</td>
+                            <td class="fpd-num {{ $bComp['profit'] >= 0 ? 'fpd-green' : 'fpd-red' }}">{{ $bComp['profit'] < 0 ? '-' : '' }}Rp {{ number_format(abs($bComp['profit']), 0, ',', '.') }}</td>
+                            <td class="fpd-num">Rp {{ number_format($bComp['cash_balance'], 0, ',', '.') }}</td>
+                            <td class="fpd-num {{ $bComp['receivables'] > 0 ? 'fpd-red' : 'fpd-muted' }}">Rp {{ number_format($bComp['receivables'], 0, ',', '.') }}</td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            @endif
+
+            <!-- Section 4: Outstanding Receivables -->
+            @if($topUnpaidOrders->count() > 0)
+            <div class="fpd-section-allow-break">
+                <div class="fpd-section-title">{{ !$branchId && count($branchComparison) > 0 ? '4' : '3' }}. Daftar Piutang Pelanggan Terbesar ({{ $unpaidOrdersCount }} Order Belum Lunas)</div>
+                <table class="fpd-table">
+                    <thead>
+                        <tr>
+                            <th>No. Order</th>
+                            <th>Customer</th>
+                            <th>Cabang</th>
+                            <th class="fpd-num">Total Tagihan</th>
+                            <th class="fpd-num">Sudah Bayar</th>
+                            <th class="fpd-num">Sisa Piutang</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($topUnpaidOrders as $unpaid)
+                        <tr>
+                            <td><strong>{{ $unpaid->order_number }}</strong></td>
+                            <td>{{ $unpaid->customer_name }}</td>
+                            <td>{{ $unpaid->branch?->code ?? '-' }}</td>
+                            <td class="fpd-num">Rp {{ number_format($unpaid->total_amount, 0, ',', '.') }}</td>
+                            <td class="fpd-num">Rp {{ number_format($unpaid->paid_amount, 0, ',', '.') }}</td>
+                            <td class="fpd-num fpd-red">Rp {{ number_format($unpaid->remaining_amount, 0, ',', '.') }}</td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            @endif
+
+            <!-- Clean Minimal Footer (No Signature Block) -->
+            <div class="fpd-footer">
+                <span>Gemini Art Multi-Cabang &bull; Dokumen Laporan Keuangan Internal</span>
+                <span>Dicetak oleh {{ Auth::user()->name }} &bull; {{ now('Asia/Jakarta')->translatedFormat('d/m/Y H:i') }} WIB</span>
+            </div>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- INTERACTIVE SCREEN UI (HIDDEN ON PRINT / PDF)                    -->
+        <!-- ================================================================ -->
+        <div class="finance-screen-only space-y-6">
 
         <!-- Executive KPI Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
@@ -732,27 +1208,9 @@
         @endif
     </div>
 
-    </div> <!-- Close filter-results-container -->
+        </div> <!-- Close finance-screen-only -->
 
-    <!-- Print-Only Signature Section -->
-    <div class="print-header mt-12 pt-6 border-t-2 border-slate-900">
-        <div class="grid grid-cols-2 gap-12 text-xs text-center">
-            <div class="space-y-16">
-                <span class="font-bold text-slate-600 block">Dibuat & Diverifikasi Oleh:</span>
-                <div class="border-t border-slate-400 w-48 mx-auto pt-1 font-black text-slate-900">
-                    {{ Auth::user()->name }}
-                    <span class="block text-[10px] text-slate-500 font-normal">{{ Auth::user()->role_label }}</span>
-                </div>
-            </div>
-            <div class="space-y-16">
-                <span class="font-bold text-slate-600 block">Disetujui Oleh:</span>
-                <div class="border-t border-slate-400 w-48 mx-auto pt-1 font-black text-slate-900">
-                    Manajemen / Owner
-                    <span class="block text-[10px] text-slate-500 font-normal">Gemini Art Multi-Cabang</span>
-                </div>
-            </div>
-        </div>
-    </div>
+    </div> <!-- Close filter-results-container -->
 
 </div>
 
@@ -762,13 +1220,11 @@
         if (!container) return;
         if (value === 'custom') {
             container.classList.remove('hidden');
-            container.classList.add('flex');
             if (window.refreshNeoDatePicker) {
                 window.refreshNeoDatePicker();
             }
         } else {
             container.classList.add('hidden');
-            container.classList.remove('flex');
             const fromInput = container.querySelector('input[name="date_from"]');
             const toInput = container.querySelector('input[name="date_to"]');
             if (fromInput) fromInput.value = '';

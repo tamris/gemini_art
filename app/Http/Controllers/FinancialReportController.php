@@ -5,10 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Branch;
 use App\Models\CashMovement;
 use App\Models\Order;
+use App\Services\FinancialReportExcelExporter;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class FinancialReportController extends Controller
 {
@@ -21,6 +25,47 @@ class FinancialReportController extends Controller
             abort(403, 'Akses Laporan Keuangan & Laba Rugi hanya diizinkan untuk Owner.');
         }
 
+        $data = $this->buildReportData($request, false);
+
+        return view('reports.finance', $data);
+    }
+
+    public function exportExcel(Request $request, FinancialReportExcelExporter $exporter): StreamedResponse
+    {
+        $user = Auth::user();
+
+        if (!$user->isOwner()) {
+            abort(403, 'Akses unduh Laporan Keuangan hanya diizinkan untuk Owner.');
+        }
+
+        $data = $this->buildReportData($request, true);
+        $spreadsheet = $exporter->build($data, $user);
+
+        $branchSlug = $data['selectedBranch']
+            ? Str::slug($data['selectedBranch']->code, '_')
+            : 'Semua_Cabang';
+        $dateRangeSlug = $data['startDate']->format('Ymd') . '-' . $data['endDate']->format('Ymd');
+        $filename = "Laporan_Keuangan_Gemini_Art_{$branchSlug}_{$dateRangeSlug}.xlsx";
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new Xlsx($spreadsheet);
+            $writer->setPreCalculateFormulas(true);
+            $writer->save('php://output');
+            $spreadsheet->disconnectWorksheets();
+            unset($spreadsheet);
+        }, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'max-age=0',
+        ]);
+    }
+
+    /**
+     * Build complete financial report dataset shared by both screen view and Excel export.
+     *
+     * @return array<string, mixed>
+     */
+    private function buildReportData(Request $request, bool $forExport = false): array
+    {
         $branches = Branch::all();
 
         // 1. Branch Authorization & Selection
@@ -50,8 +95,9 @@ class FinancialReportController extends Controller
                 break;
 
             case 'last_month':
-                $startDate = $now->copy()->subMonth()->startOfMonth();
-                $endDate = $now->copy()->subMonth()->endOfMonth();
+                $lastMonth = $now->copy()->subMonthNoOverflow();
+                $startDate = $lastMonth->copy()->startOfMonth();
+                $endDate = $lastMonth->copy()->endOfMonth();
                 $periodLabel = 'Bulan Lalu (' . $startDate->translatedFormat('F Y') . ')';
                 break;
 
@@ -62,12 +108,15 @@ class FinancialReportController extends Controller
                 break;
 
             case 'custom':
-                $startDate = $request->filled('date_from') 
-                    ? Carbon::parse($request->date_from)->startOfDay() 
+                $startDate = $request->filled('date_from')
+                    ? Carbon::parse($request->date_from)->startOfDay()
                     : $now->copy()->startOfMonth();
-                $endDate = $request->filled('date_to') 
-                    ? Carbon::parse($request->date_to)->endOfDay() 
+                $endDate = $request->filled('date_to')
+                    ? Carbon::parse($request->date_to)->endOfDay()
                     : $now->copy()->endOfDay();
+                if ($startDate->gt($endDate)) {
+                    [$startDate, $endDate] = [$endDate->copy()->startOfDay(), $startDate->copy()->endOfDay()];
+                }
                 $periodLabel = $startDate->translatedFormat('d M Y') . ' s/d ' . $endDate->translatedFormat('d M Y');
                 break;
 
@@ -190,6 +239,13 @@ class FinancialReportController extends Controller
             ->take(8)
             ->get();
 
+        $exportUnpaidOrders = $forExport
+            ? (clone $receivablesQuery)
+                ->with(['branch', 'creator', 'designJob'])
+                ->orderByRaw('(total_amount - paid_amount) DESC')
+                ->get()
+            : collect();
+
         // 6. Multi-Branch Comparison (Khusus Owner / Konsolidasi)
         $branchComparison = [];
         if (!$branchId) {
@@ -225,14 +281,21 @@ class FinancialReportController extends Controller
             }
         }
 
-        // 7. Recent Transactions in Period
+        // 7. Recent Transactions in Period (and Full Ledger for Excel Export)
         $recentTransactions = (clone $baseMovementQuery)
             ->with(['branch', 'user', 'order'])
             ->latest()
             ->take(15)
             ->get();
 
-        return view('reports.finance', compact(
+        $exportTransactions = $forExport
+            ? (clone $baseMovementQuery)
+                ->with(['branch', 'user', 'order'])
+                ->orderBy('created_at', 'desc')
+                ->get()
+            : collect();
+
+        return compact(
             'branches',
             'selectedBranch',
             'branchId',
@@ -264,9 +327,11 @@ class FinancialReportController extends Controller
             'totalReceivables',
             'unpaidOrdersCount',
             'topUnpaidOrders',
+            'exportUnpaidOrders',
             'branchComparison',
-            'recentTransactions'
-        ));
+            'recentTransactions',
+            'exportTransactions'
+        );
     }
 
     /**

@@ -67,6 +67,7 @@ Route::middleware(['auth', EnforceDailySessionCutoff::class])->group(function ()
 
     // Financial Reports & Analytics
     Route::get('/reports/finance', [FinancialReportController::class, 'index'])->name('reports.finance');
+    Route::get('/reports/finance/export-excel', [FinancialReportController::class, 'exportExcel'])->name('reports.finance.export-excel');
 
     // Cloud Design Archive
     Route::get('/archive', [ArchiveController::class, 'index'])->name('archive.index');

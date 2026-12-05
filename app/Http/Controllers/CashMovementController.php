@@ -43,20 +43,21 @@ class CashMovementController extends Controller
 
         $movements = $query->paginate(20)->withQueryString();
 
-        // Calculate summary stats
-        $statsBranchId = !$user->isOwner()
-            ? $user->branch_id
-            : ($request->filled('branch_id') ? (int) $request->branch_id : null);
+        // Calculate summary stats synced with all active filters (branch, type, category, payment_method, date)
+        $summary = (clone $query)
+            ->reorder()
+            ->selectRaw("
+                COALESCE(SUM(CASE WHEN type = 'in' THEN amount ELSE 0 END), 0) as total_in,
+                COALESCE(SUM(CASE WHEN type = 'out' THEN amount ELSE 0 END), 0) as total_out,
+                COALESCE(SUM(CASE WHEN payment_method = 'cash' AND type = 'in' THEN amount WHEN payment_method = 'cash' AND type = 'out' THEN -amount ELSE 0 END), 0) as cash_balance,
+                COALESCE(SUM(CASE WHEN payment_method IN ('qris', 'transfer') AND type = 'in' THEN amount WHEN payment_method IN ('qris', 'transfer') AND type = 'out' THEN -amount ELSE 0 END), 0) as non_cash_balance
+            ")
+            ->first();
 
-        $statsQuery = CashMovement::query();
-        if ($statsBranchId !== null) {
-            $statsQuery->where('branch_id', $statsBranchId);
-        }
-
-        $totalIn = (float) (clone $statsQuery)->where('type', 'in')->sum('amount');
-        $totalOut = (float) (clone $statsQuery)->where('type', 'out')->sum('amount');
-        $currentBalance = CashMovement::drawerBalance($statsBranchId);
-        $nonCashBalance = CashMovement::nonCashBalance($statsBranchId);
+        $totalIn = (float) ($summary->total_in ?? 0);
+        $totalOut = (float) ($summary->total_out ?? 0);
+        $currentBalance = (float) ($summary->cash_balance ?? 0);
+        $nonCashBalance = (float) ($summary->non_cash_balance ?? 0);
 
         $branches = Branch::all();
 
