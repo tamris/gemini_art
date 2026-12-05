@@ -106,23 +106,23 @@ export function initNeoDatePicker() {
                     hiddenInput.value = '';
                     if (displayText) {
                         displayText.textContent = placeholder;
-                        displayText.classList.remove('text-slate-900', 'font-extrabold');
-                        displayText.classList.add('text-slate-400', 'font-medium');
+                        displayText.classList.remove('text-slate-900', 'dark:text-white', 'font-extrabold');
+                        displayText.classList.add('text-slate-400', 'dark:text-slate-500', 'font-medium');
                     }
                 } else {
                     hiddenInput.value = formatHiddenDate(selectedYear, selectedMonth, selectedDay);
                     if (displayText) {
                         displayText.textContent = formatDisplayDate(selectedDay, selectedMonth, selectedYear);
-                        displayText.classList.remove('text-slate-400', 'font-medium');
-                        displayText.classList.add('text-slate-900', 'font-extrabold');
+                        displayText.classList.remove('text-slate-400', 'dark:text-slate-500', 'font-medium');
+                        displayText.classList.add('text-slate-900', 'dark:text-white', 'font-extrabold');
                     }
                 }
             } else {
                 hiddenInput.value = formatHiddenDateTime(selectedYear, selectedMonth, selectedDay, selectedHour, selectedMinute);
                 if (displayText) {
                     displayText.textContent = formatDisplayDateTime(selectedDay, selectedMonth, selectedYear, selectedHour, selectedMinute);
-                    displayText.classList.remove('text-slate-400', 'font-medium');
-                    displayText.classList.add('text-slate-900', 'font-extrabold');
+                    displayText.classList.remove('text-slate-400', 'dark:text-slate-500', 'font-medium');
+                    displayText.classList.add('text-slate-900', 'dark:text-white', 'font-extrabold');
                 }
             }
 
@@ -152,7 +152,7 @@ export function initNeoDatePicker() {
                 const dayNum = daysInPrevMonth - i;
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'w-7 h-7 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-50 transition-all flex items-center justify-center cursor-pointer';
+                btn.className = 'w-7 h-7 rounded-lg text-xs font-medium text-slate-300 dark:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-500 dark:hover:text-slate-400 transition-all flex items-center justify-center cursor-pointer';
                 btn.textContent = dayNum;
                 btn.addEventListener('click', () => {
                     viewMonth--;
@@ -185,9 +185,9 @@ export function initNeoDatePicker() {
                 if (isSelected) {
                     classes += 'bg-amber-300 text-slate-950 font-black border-[1.5px] border-slate-900 shadow-[1px_1px_0px_0px_#0f172a]';
                 } else if (isToday) {
-                    classes += 'bg-slate-100 border-[1.5px] border-slate-700 text-slate-950 font-black hover:bg-amber-100';
+                    classes += 'font-black text-amber-700 dark:text-amber-300 border border-dashed border-amber-500/70 dark:border-amber-400/50 hover:bg-amber-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white';
                 } else {
-                    classes += 'font-bold text-slate-700 hover:bg-amber-100 hover:text-slate-950';
+                    classes += 'font-bold text-slate-700 dark:text-slate-200 hover:bg-amber-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white';
                 }
 
                 btn.className = classes;
@@ -214,7 +214,7 @@ export function initNeoDatePicker() {
             for (let day = 1; day <= remaining; day++) {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'w-7 h-7 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-50 transition-all flex items-center justify-center cursor-pointer';
+                btn.className = 'w-7 h-7 rounded-lg text-xs font-medium text-slate-300 dark:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-500 dark:hover:text-slate-400 transition-all flex items-center justify-center cursor-pointer';
                 btn.textContent = day;
                 btn.addEventListener('click', () => {
                     viewMonth++;
@@ -248,7 +248,7 @@ export function initNeoDatePicker() {
                 btn.className = `w-11 h-7 rounded-md text-center font-mono text-xs transition-all cursor-pointer flex items-center justify-center shrink-0 ${
                     isSelected 
                         ? 'bg-amber-300 text-slate-950 font-black border-[1.5px] border-slate-900 shadow-[1px_1px_0px_0px_#0f172a]' 
-                        : 'font-bold text-slate-700 hover:bg-amber-100 hover:text-slate-950'
+                        : 'font-bold text-slate-700 dark:text-slate-200 hover:bg-amber-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white'
                 }`;
                 btn.textContent = String(h).padStart(2, '0');
                 btn.addEventListener('click', () => {
@@ -268,7 +268,7 @@ export function initNeoDatePicker() {
                 btn.className = `w-11 h-7 rounded-md text-center font-mono text-xs transition-all cursor-pointer flex items-center justify-center shrink-0 ${
                     isSelected 
                         ? 'bg-amber-300 text-slate-950 font-black border-[1.5px] border-slate-900 shadow-[1px_1px_0px_0px_#0f172a]' 
-                        : 'font-bold text-slate-700 hover:bg-amber-100 hover:text-slate-950'
+                        : 'font-bold text-slate-700 dark:text-slate-200 hover:bg-amber-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white'
                 }`;
                 btn.textContent = String(m).padStart(2, '0');
                 btn.addEventListener('click', () => {
@@ -296,6 +296,20 @@ export function initNeoDatePicker() {
 
             popover.classList.remove('hidden');
             container.style.zIndex = '50';
+
+            // Re-sync selected state if hidden input was updated programmatically
+            if (hiddenInput.value && hiddenInput.value.trim() !== '') {
+                const parsed = new Date(hiddenInput.value.replace(' ', 'T'));
+                if (!isNaN(parsed.getTime())) {
+                    selectedYear = parsed.getFullYear();
+                    selectedMonth = parsed.getMonth();
+                    selectedDay = parsed.getDate();
+                    hasValue = true;
+                }
+            } else if (isDateOnly) {
+                selectedDay = null;
+                hasValue = false;
+            }
 
             if (hasValue && selectedYear && selectedMonth !== null) {
                 viewYear = selectedYear;
