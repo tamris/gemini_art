@@ -66,9 +66,13 @@
         <!-- Middle: Navigation Menus -->
         @php
             $navUser = Auth::user();
-            $sidebarOrderCount = $navUser->isOwner()
-                ? \App\Models\Order::count()
-                : \App\Models\Order::where('branch_id', $navUser->branch_id)->count();
+            if (request()->routeIs('orders.index') && isset($orders) && method_exists($orders, 'total')) {
+                $sidebarOrderCount = $orders->total();
+            } else {
+                $sidebarOrderCount = $navUser->isOwner()
+                    ? \App\Models\Order::count()
+                    : \App\Models\Order::where('branch_id', $navUser->branch_id)->count();
+            }
             $sidebarOrderLabel = $navUser->isOwner() ? 'Semua Order' : 'Order Cabang';
 
             $visOrders = $navUser->isSidebarMenuVisible('orders');
@@ -117,7 +121,7 @@
                         </div>
                         <span data-sidebar-text>{{ $sidebarOrderLabel }}</span>
                     </div>
-                    <span data-sidebar-badge class="text-[10px] font-extrabold bg-white dark:bg-slate-800 border border-slate-400 dark:border-slate-500 px-1.5 py-0.2 rounded shadow-[1px_1px_0px_0px_#e2e8f0] dark:shadow-[1px_1px_0px_0px_#334155] text-slate-900 dark:text-slate-200">
+                    <span data-sidebar-badge data-live-sync="sidebar-orders-count" class="text-[10px] font-extrabold bg-white dark:bg-slate-800 border border-slate-400 dark:border-slate-500 px-1.5 py-0.2 rounded shadow-[1px_1px_0px_0px_#e2e8f0] dark:shadow-[1px_1px_0px_0px_#334155] text-slate-900 dark:text-slate-200 tabular-nums">
                         {{ $sidebarOrderCount }}
                     </span>
                 </a>

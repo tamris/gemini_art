@@ -27,11 +27,15 @@
     </div>
 
     <!-- Filter Card -->
+    @php
+        $activePeriod = $orderSummary['period'] ?? request('period', '');
+        $hasActiveFilters = request()->anyFilled(['search', 'branch_id', 'work_status', 'payment_status', 'cost_status', 'order_type', 'period', 'date_from', 'date_to']);
+    @endphp
     <div class="neo-box p-3.5 bg-white dark:bg-[#0c1222] relative overflow-visible z-20 border-2 border-black dark:border-slate-700 shadow-[3px_3px_0px_0px_#000] dark:shadow-[3px_3px_0px_0px_#000000]">
-        <form method="GET" action="{{ route('orders.index') }}" data-auto-submit class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+        <form method="GET" action="{{ route('orders.index') }}" data-auto-submit class="grid grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3 items-end">
 
             <!-- Search -->
-            <div class="{{ Auth::user()->isOwner() ? 'sm:col-span-2 lg:col-span-4' : 'sm:col-span-2 lg:col-span-5' }}">
+            <div class="col-span-2 {{ Auth::user()->isOwner() ? 'lg:col-span-3' : 'lg:col-span-4' }}">
                 <label class="block text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Cari Order / Customer</label>
                 <div class="flex items-center h-10 rounded-xl border-[1.5px] border-slate-300 dark:border-slate-700 shadow-[1.5px_1.5px_0px_0px_#e2e8f0] dark:shadow-[1.5px_1.5px_0px_0px_#000000] focus-within:border-slate-800 dark:focus-within:border-amber-400 focus-within:shadow-[2.5px_2.5px_0px_0px_#0f172a] dark:focus-within:shadow-[2.5px_2.5px_0px_0px_#000000] bg-white dark:bg-slate-900 transition-all overflow-hidden">
                     <button type="submit" aria-label="Cari" class="h-full pl-3 pr-2 text-slate-400 hover:text-slate-800 dark:hover:text-white flex items-center justify-center shrink-0 cursor-pointer transition-colors">
@@ -40,7 +44,7 @@
                     <input type="text"
                            name="search"
                            value="{{ request('search') }}"
-                           placeholder="No. Order, nama, atau no. WA..."
+                           placeholder="No. Order, nama, WA..."
                            autocomplete="off"
                            title="Ketik untuk mencari langsung otomatis"
                            class="w-full h-full pr-2 text-xs font-bold text-slate-800 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none bg-transparent">
@@ -53,9 +57,28 @@
                 </div>
             </div>
 
-            <!-- Branch Filter (for owner) -->
+            <!-- Period Filter -->
+            <div class="col-span-1 lg:col-span-2">
+                <label class="block text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Periode</label>
+                <x-neo-select
+                    name="period"
+                    :value="$activePeriod"
+                    onchange="toggleOrdersCustomDates(this.value)"
+                    :options="[
+                        '' => 'Semua Waktu',
+                        'today' => 'Hari Ini',
+                        'this_week' => 'Minggu Ini',
+                        'last_week' => 'Minggu Lalu',
+                        'this_month' => 'Bulan Ini',
+                        'last_month' => 'Bulan Lalu',
+                        'custom' => 'Pilih Tanggal...',
+                    ]"
+                />
+            </div>
+
+            <!-- Branch Filter (Owner Only) -->
             @if(Auth::user()->isOwner())
-            <div class="lg:col-span-2">
+            <div class="col-span-1 lg:col-span-2">
                 <label class="block text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Cabang</label>
                 @php
                     $branchOptions = ['' => 'Semua Cabang'];
@@ -68,7 +91,7 @@
             @endif
 
             <!-- Work Status Filter -->
-            <div class="{{ Auth::user()->isOwner() ? 'lg:col-span-2' : 'lg:col-span-3' }}">
+            <div class="col-span-1 lg:col-span-2">
                 <label class="block text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Status Kerja</label>
                 <x-neo-select
                     name="work_status"
@@ -86,7 +109,7 @@
             </div>
 
             <!-- Payment Status Filter -->
-            <div class="lg:col-span-2">
+            <div class="col-span-1 lg:col-span-2">
                 <label class="block text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Pembayaran</label>
                 <x-neo-select
                     name="payment_status"
@@ -101,16 +124,35 @@
             </div>
 
             <!-- Reset Action -->
-            <div class="lg:col-span-2">
-                @php
-                    $hasActiveFilters = request()->anyFilled(['search', 'branch_id', 'work_status', 'payment_status', 'cost_status', 'order_type']);
-                @endphp
+            <div class="{{ Auth::user()->isOwner() ? 'col-span-2 lg:col-span-1' : 'col-span-1 lg:col-span-2' }}" data-live-sync="orders-reset-btn">
                 <a href="{{ route('orders.index') }}"
                    title="Reset semua filter"
-                   class="w-full h-10 neo-btn {{ $hasActiveFilters ? 'bg-amber-200 hover:bg-amber-300 text-slate-900 dark:bg-amber-300 dark:text-slate-950 border-slate-800 font-black' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 font-bold' }} text-xs px-3 flex items-center justify-center gap-1.5 whitespace-nowrap shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] transition-all">
-                    <x-icon name="rotate-ccw" class="w-3.5 h-3.5" />
-                    <span>Reset</span>
+                   class="w-full h-10 neo-btn {{ $hasActiveFilters ? 'bg-amber-200 hover:bg-amber-300 text-slate-900 dark:bg-amber-300 dark:text-slate-950 border-slate-800 font-black' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 font-bold' }} text-xs px-2.5 flex items-center justify-center gap-1.5 whitespace-nowrap shadow-[1.5px_1.5px_0px_0px_#0f172a] dark:shadow-[1.5px_1.5px_0px_0px_#000000] transition-all">
+                    <x-icon name="rotate-ccw" class="w-3.5 h-3.5 shrink-0" />
+                    <span class="{{ Auth::user()->isOwner() ? 'lg:hidden xl:inline' : '' }}">Reset</span>
                 </a>
+            </div>
+
+            <!-- Custom Date Range Row (ONLY visible when period === 'custom') -->
+            <div id="orders-custom-date-container" class="{{ $activePeriod === 'custom' ? '' : 'hidden' }} col-span-2 lg:col-span-12 pt-2.5 border-t border-slate-200/80 dark:border-slate-800">
+                <div class="grid grid-cols-2 sm:flex sm:items-end gap-2.5 sm:gap-3">
+                    <div class="sm:w-44">
+                        <label for="orders_date_from" class="block text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Dari Tanggal</label>
+                        <input type="date"
+                               id="orders_date_from"
+                               name="date_from"
+                               value="{{ $activePeriod === 'custom' ? ($orderSummary['date_from'] ?? request('date_from')) : '' }}"
+                               class="neo-input text-xs h-10 w-full font-bold">
+                    </div>
+                    <div class="sm:w-44">
+                        <label for="orders_date_to" class="block text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Sampai Tanggal</label>
+                        <input type="date"
+                               id="orders_date_to"
+                               name="date_to"
+                               value="{{ $activePeriod === 'custom' ? ($orderSummary['date_to'] ?? request('date_to')) : '' }}"
+                               class="neo-input text-xs h-10 w-full font-bold">
+                    </div>
+                </div>
             </div>
 
         </form>
@@ -733,6 +775,28 @@
         const observer = new MutationObserver(() => syncBulkToolbar());
         observer.observe(resultsContainer, { childList: true });
     }
+
+    window.toggleOrdersCustomDates = function(value) {
+        const container = document.getElementById('orders-custom-date-container');
+        if (!container) return;
+
+        const fromInput = document.getElementById('orders_date_from');
+        const toInput = document.getElementById('orders_date_to');
+
+        if (value === 'custom') {
+            container.classList.remove('hidden');
+            if (fromInput && !fromInput.value) {
+                fromInput.value = @json($orderSummary['date_from'] ?? now('Asia/Jakarta')->startOfMonth()->format('Y-m-d'));
+            }
+            if (toInput && !toInput.value) {
+                toInput.value = @json($orderSummary['date_to'] ?? now('Asia/Jakarta')->format('Y-m-d'));
+            }
+        } else {
+            container.classList.add('hidden');
+            if (fromInput) fromInput.value = '';
+            if (toInput) toInput.value = '';
+        }
+    };
 })();
 </script>
 @endpush

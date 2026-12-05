@@ -51,9 +51,84 @@ class OrderController extends Controller
                 $query->whereNotNull('total_cost');
             }
         }
-        if ($request->filled('order_type')) {
-            $query->where('order_type', $request->order_type);
+
+        // Period / date range filter (WIB / Asia/Jakarta)
+        $tz = (string) config('session.daily_cutoff_timezone', 'Asia/Jakarta');
+        $now = Carbon::now($tz);
+        $period = (string) $request->input('period', '');
+        if ($period === '' && ($request->filled('date_from') || $request->filled('date_to'))) {
+            $period = 'custom';
         }
+
+        $startDate = null;
+        $endDate = null;
+        $periodRangeLabel = 'Semua Waktu';
+
+        switch ($period) {
+            case 'today':
+                $startDate = $now->copy()->startOfDay();
+                $endDate = $now->copy()->endOfDay();
+                $periodRangeLabel = 'Hari Ini (' . $startDate->copy()->locale('id')->translatedFormat('d M Y') . ')';
+                break;
+
+            case 'this_week':
+                $startDate = $now->copy()->startOfWeek(Carbon::MONDAY)->startOfDay();
+                $endDate = $now->copy()->endOfWeek(Carbon::SUNDAY)->endOfDay();
+                $periodRangeLabel = $startDate->copy()->locale('id')->translatedFormat('d M') . ' – ' . $endDate->copy()->locale('id')->translatedFormat('d M Y');
+                break;
+
+            case 'last_week':
+                $lastWeek = $now->copy()->subWeek();
+                $startDate = $lastWeek->copy()->startOfWeek(Carbon::MONDAY)->startOfDay();
+                $endDate = $lastWeek->copy()->endOfWeek(Carbon::SUNDAY)->endOfDay();
+                $periodRangeLabel = $startDate->copy()->locale('id')->translatedFormat('d M') . ' – ' . $endDate->copy()->locale('id')->translatedFormat('d M Y');
+                break;
+
+            case 'this_month':
+                $startDate = $now->copy()->startOfMonth()->startOfDay();
+                $endDate = $now->copy()->endOfMonth()->endOfDay();
+                $periodRangeLabel = $startDate->copy()->locale('id')->translatedFormat('d M Y') . ' – ' . $endDate->copy()->locale('id')->translatedFormat('d M Y');
+                break;
+
+            case 'last_month':
+                $lastMonth = $now->copy()->subMonthNoOverflow();
+                $startDate = $lastMonth->copy()->startOfMonth()->startOfDay();
+                $endDate = $lastMonth->copy()->endOfMonth()->endOfDay();
+                $periodRangeLabel = $startDate->copy()->locale('id')->translatedFormat('d M Y') . ' – ' . $endDate->copy()->locale('id')->translatedFormat('d M Y');
+                break;
+
+            case 'custom':
+                try {
+                    $startDate = $request->filled('date_from')
+                        ? Carbon::parse($request->date_from, $tz)->startOfDay()
+                        : $now->copy()->startOfMonth()->startOfDay();
+                    $endDate = $request->filled('date_to')
+                        ? Carbon::parse($request->date_to, $tz)->endOfDay()
+                        : $now->copy()->endOfDay();
+                    if ($startDate->gt($endDate)) {
+                        [$startDate, $endDate] = [$endDate->copy()->startOfDay(), $startDate->copy()->endOfDay()];
+                    }
+                    $periodRangeLabel = $startDate->copy()->locale('id')->translatedFormat('d M Y') . ' – ' . $endDate->copy()->locale('id')->translatedFormat('d M Y');
+                } catch (\Throwable $e) {
+                    $period = '';
+                    $startDate = null;
+                    $endDate = null;
+                    $periodRangeLabel = 'Semua Waktu';
+                }
+                break;
+
+            default:
+                $period = '';
+                break;
+        }
+
+        if ($startDate && $endDate) {
+            $query->whereBetween('created_at', [
+                $startDate->copy()->timezone(config('app.timezone')),
+                $endDate->copy()->timezone(config('app.timezone')),
+            ]);
+        }
+
         if ($request->filled('search')) {
             $search = $request->search;
             $rawPhone = preg_replace('/\D/', '', $search);
@@ -67,11 +142,22 @@ class OrderController extends Controller
             });
         }
 
+        if ($request->filled('order_type')) {
+            $query->where('order_type', $request->order_type);
+        }
+
+        $orderSummary = [
+            'period' => $period,
+            'period_range' => $periodRangeLabel,
+            'date_from' => $startDate ? $startDate->format('Y-m-d') : $now->copy()->startOfMonth()->format('Y-m-d'),
+            'date_to' => $endDate ? $endDate->format('Y-m-d') : $now->format('Y-m-d'),
+        ];
+
         $perPage = in_array((int) $request->per_page, [10, 25, 50, 100]) ? (int) $request->per_page : 10;
         $orders = $query->paginate($perPage)->withQueryString();
         $branches = Branch::all();
 
-        return view('orders.index', compact('orders', 'branches'));
+        return view('orders.index', compact('orders', 'branches', 'orderSummary'));
     }
 
     public function create(Request $request)
